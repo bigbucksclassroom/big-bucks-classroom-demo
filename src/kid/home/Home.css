@@ -148,7 +148,18 @@
   background: var(--bb-purple);
   color: var(--bb-white);
 }
+.banner__card > .table {
+  align-self: stretch;
+  max-width: 28rem;
+}
+.rate--up {
+  color: var(--bb-up);
+}
+.rate--down {
+  color: var(--bb-down);
+}
 .banner__title {
+  margin: 0;
   font-family: var(--bb-font-heading);
   font-weight: 700;
   font-size: 1.25rem;

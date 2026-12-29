@@ -1,7 +1,7 @@
 // Home: what the student has, what needs them, and what happened lately.
 //
 //   hero        total worth
-//   banner      a matured GIC to choose for, and the newest unread notice ("Got it")
+//   banner      a matured GIC to choose for, the rates that just changed, and the newest unread notice
 //   me          the avatar and badges (when switched on)
 //   savings     with what's on hold and free to use, and today's rate
 //   GICs        each one, with its locked rate and when it's ready
@@ -12,6 +12,7 @@
 
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { DataTable } from '../../components/DataTable';
 import { Explain } from '../../components/Glossary';
 import { Icon, type IconName } from '../../components/Icon';
 import { DEMO_TEXT } from '../../demo/demoText';
@@ -37,13 +38,14 @@ import { ModeSwitch } from '../learn/ModeSwitch';
 import { noticeWords } from '../dataWords';
 import { gicGoesToSavings } from '../deadlineText';
 import { ActivityList } from './ActivityList';
+import type { RateChange } from './rateChanges';
 import { Sparkline } from './Sparkline';
 import { isWaiting, useHome, type Cents, type Fund, type Gic, type HomeData } from './useHome';
 import './Home.css';
 
 export default function Home() {
-  const { view, summary } = useKid();
-  const { data, error, reload } = useHome(view);
+  const { view, summary, from } = useKid();
+  const { data, error, reload } = useHome(view, from);
 
   if (error && !data)
     return (
@@ -225,15 +227,53 @@ function DemoChoice({ label, className }: { label: string; className: string }) 
 
 // ---------------------------------------------------------------- banner
 
+/** The notices the rate card stands in for. */
+const RATE_NOTICES = ['rate_change', 'rate_live'];
+
+/** One card for every rate that changed as the clock moved here. */
+function RateCard({ changes, gotIt }: { changes: RateChange[]; gotIt: () => void }) {
+  const ways = new Set(changes.map((c) => c.way));
+  const title =
+    ways.size > 1 ? DEMO_TEXT.ratesMixed : ways.has('up') ? DEMO_TEXT.ratesUp : DEMO_TEXT.ratesDown;
+  return (
+    <div className="banner__card" data-tour="rate-card">
+      <h2 className="banner__title">{title}</h2>
+      <DataTable
+        name={title}
+        heads={[DEMO_TEXT.rateWhat, DEMO_TEXT.rateWas, DEMO_TEXT.rateNow]}
+        rows={changes.map((c) => ({
+          key: c.name,
+          cells: [
+            c.name,
+            formatRate(c.was),
+            <strong key="now" className={`rate rate--${c.way}`}>
+              {formatRate(c.now)} <Icon name={c.way} size={1} />
+              <span className="sr-only"> ({c.way})</span>
+            </strong>,
+          ],
+        }))}
+      />
+      <p className="muted">{DEMO_TEXT.rateKept}</p>
+      <button type="button" className="btn btn--soft" onClick={gotIt}>
+        Got it
+      </button>
+    </div>
+  );
+}
+
 function Banner({ data }: { data: HomeData }) {
+  const { gotRates, gotIt } = useKid();
   const waiting = data.gics.filter(isWaiting);
   // A GIC's "ready" notice isn't repeated here: a waiting GIC has its own card.
   // Newest notice first, one at a time. "Got it" hides it for this visit only.
   const [seen, setSeen] = useState<number[]>([]);
-  const notices = data.notices.filter((n) => n.type !== 'gic_maturity' && !seen.includes(n.id));
+  const notices = data.notices.filter(
+    (n) => n.type !== 'gic_maturity' && !RATE_NOTICES.includes(n.type) && !seen.includes(n.id),
+  );
+  const rates = gotRates ? [] : data.rateChanges;
   const shown = notices.slice(0, 1);
 
-  if (waiting.length === 0 && shown.length === 0) return null;
+  if (waiting.length === 0 && shown.length === 0 && rates.length === 0) return null;
 
   return (
     <section className="banner" aria-label="Things for you">
@@ -258,6 +298,7 @@ function Banner({ data }: { data: HomeData }) {
           </div>
         ),
       )}
+      {rates.length > 0 && <RateCard changes={rates} gotIt={gotIt} />}
       {shown
         .map((n) => ({ id: n.id, ...noticeWords(n.title, n.body) }))
         .map((n) => (

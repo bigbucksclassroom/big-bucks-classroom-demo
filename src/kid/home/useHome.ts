@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { demoRead } from '../../demo/demoData';
 import type { KidView } from '../kidView';
 import type { ActivityRow } from './activityText';
+import type { RateChange } from './rateChanges';
 
 export type Cents = number | string;
 
@@ -82,6 +83,8 @@ export interface HomeData {
   soldOn: Record<string, string>;
   rates: Rate[];
   notices: Notice[];
+  /** The rates that changed as the clock came here. */
+  rateChanges: RateChange[];
   updating: boolean;
 }
 
@@ -100,9 +103,10 @@ export function soldDays(
   );
 }
 
-export async function loadHome(view: KidView): Promise<HomeData> {
+/** `from` is the day the clock came from, or null when the page was opened here. */
+export async function loadHome(view: KidView, from: number | null = null): Promise<HomeData> {
   const p = view.who;
-  const [today, bal, gics, funds, activity, rates, notices, updating, closeDays] =
+  const [today, bal, gics, funds, activity, rates, notices, updating, closeDays, changes] =
     await Promise.all([
       demoRead<string>('app_today', p),
       demoRead<Balances>('balances', p),
@@ -113,10 +117,20 @@ export async function loadHome(view: KidView): Promise<HomeData> {
       demoRead<Notice[]>('unread_notices', p),
       demoRead<boolean>('figures_updating', p),
       demoRead<CloseDays>('kid_close_days', p),
+      demoRead<RateChange[]>('rate_changes', { ...p, p_from: from }),
     ]);
-  const failed = [today, bal, gics, funds, activity, rates, notices, updating, closeDays].find(
-    (r) => r.error,
-  );
+  const failed = [
+    today,
+    bal,
+    gics,
+    funds,
+    activity,
+    rates,
+    notices,
+    updating,
+    closeDays,
+    changes,
+  ].find((r) => r.error);
   if (failed?.error) throw new Error(failed.error.message);
   return {
     today: today.data as string,
@@ -129,10 +143,11 @@ export async function loadHome(view: KidView): Promise<HomeData> {
     rates: rates.data ?? [],
     notices: notices.data ?? [],
     updating: updating.data === true,
+    rateChanges: changes.data ?? [],
   };
 }
 
-export function useHome(view: KidView | null) {
+export function useHome(view: KidView | null, from: number | null = null) {
   const [data, setData] = useState<HomeData | null>(null);
   const [error, setError] = useState(false);
   const [tick, setTick] = useState(0);
@@ -141,7 +156,7 @@ export function useHome(view: KidView | null) {
   useEffect(() => {
     if (!view) return;
     let alive = true;
-    loadHome(view)
+    loadHome(view, from)
       .then((d) => {
         if (!alive) return;
         setData(d);
@@ -151,7 +166,7 @@ export function useHome(view: KidView | null) {
     return () => {
       alive = false;
     };
-  }, [view, tick]);
+  }, [view, from, tick]);
 
   return { data, error, reload };
 }

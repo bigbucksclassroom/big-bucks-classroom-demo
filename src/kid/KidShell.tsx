@@ -42,6 +42,11 @@ export interface KidContext {
   sawInflation: boolean;
   /** Turning it on brings up its tip. */
   showInflationTip: () => void;
+  /** The day the clock came from, or null when the page was opened here. */
+  from: number | null;
+  /** The rate card has been closed; it's back the next time rates change. */
+  gotRates: boolean;
+  gotIt: () => void;
 }
 
 // eslint-disable-next-line react-refresh/only-export-components
@@ -95,11 +100,14 @@ function Frame({ place }: { place: Place }) {
   const [step, setStep] = useState({ from: Infinity, day });
   const [closed, setClosed] = useState<string[]>([]);
   const [asked, setAsked] = useState(false);
+  /** "Got it" on the rate card, until the clock moves again. */
+  const [gotRates, setGotRates] = useState(false);
   const [sawInflation, setSawInflation] = useState(false);
   if (day && day !== step.day) {
     setStep({ from: step.day ?? Infinity, day });
     if (day === START_DAY) setClosed([]);
     setAsked(false);
+    setGotRates(false);
   }
   const showInflationTip = useCallback(() => {
     setAsked(true);
@@ -195,7 +203,17 @@ function Frame({ place }: { place: Place }) {
             <div aria-busy="true" aria-label={DEMO_TEXT.loading} />
           ) : (
             <Outlet
-              context={{ view, summary, sawInflation, showInflationTip } satisfies KidContext}
+              context={
+                {
+                  view,
+                  summary,
+                  sawInflation,
+                  showInflationTip,
+                  from: Number.isFinite(step.from) ? step.from : null,
+                  gotRates,
+                  gotIt: () => setGotRates(true),
+                } satisfies KidContext
+              }
             />
           )}
         </main>

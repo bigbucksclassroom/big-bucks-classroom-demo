@@ -79,6 +79,14 @@ export const DEMO_TEXT = {
   loadFailed: "The demo couldn't load just now. Please try again.",
   tryAgain: 'Try again',
 
+  ratesUp: 'Interest rates went up',
+  ratesDown: 'Interest rates went down',
+  ratesMixed: 'Interest rates changed',
+  rateWhat: 'Account',
+  rateWas: 'Old rate',
+  rateNow: 'New rate',
+  rateKept: 'A GIC you already have keeps the rate it started with.',
+
   dropTitle: 'Hold or sell?',
   dropBody: 'Funds have fallen about 35% in a few weeks. Hold or sell everything?',
   dropWaiting: 'Choose hold or sell to keep going.',

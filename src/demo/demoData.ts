@@ -22,6 +22,8 @@ import {
   type HomeFile,
   type SummaryFile,
 } from './classData';
+import { rateChanges } from '../kid/home/rateChanges';
+import type { Rate } from '../kid/home/useHome';
 import { buyBackDay, findMoments, type Moment } from './moments';
 import { PLANS, studentFor, type Choice, type Place, type PlanId } from './plans';
 import {
@@ -124,6 +126,17 @@ const ADDED: Record<string, (args: Args) => Promise<unknown>> = {
     const from = numberOf(market.first_day, String(args.p_from));
     const to = snapshotDay(market.days, dayOf(args));
     return bigMarketDays(prices, market.first_day, String(args.p_fund_id), from, to);
+  },
+  /** The rates that changed as the clock came here from a day (p_from), or from the snapshot before
+   *  this one when it's null. */
+  rate_changes: async (args) => {
+    const { days } = await file<MarketFile>('market.json');
+    const day = snapshotDay(days, dayOf(args));
+    const from =
+      typeof args.p_from === 'number' ? args.p_from : (days[days.indexOf(day) - 1] ?? day);
+    if (from >= day) return [];
+    const rates = (on: number) => rebuild(file, on, 'current_rates', args) as Promise<Rate[]>;
+    return rateChanges(await rates(from), await rates(day));
   },
   /** A student next to the class: totals, mixes, and who sold in the drop. Nobody else's balance. */
   class_home: async (args) => {

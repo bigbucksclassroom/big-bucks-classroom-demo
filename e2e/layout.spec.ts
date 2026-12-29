@@ -42,6 +42,7 @@ for (const size of SIZES) {
       [1, 'Year 1 · Month 1 day 1'],
       [1878, 'Year 6 · Month 2'],
       [1908, 'Year 6 · Month 3'],
+      [2619, 'Year 8 · Month 3'],
       [3642, 'Year 10 · Month 12'],
       [3654, 'End of Year 10'],
     ] as const) {

@@ -220,3 +220,23 @@ test('to the teacher view and back keeps the plan, and can’t skip the drop’s
   await expect(page).toHaveURL(/\/kid\?plan=saver&day=1907&quiz=000$/);
   await expect(card(page, 'drop-choice')).toBeVisible();
 });
+
+test('rates change: one card with every rate, and one Got it', async ({ page }) => {
+  await page.goto('./kid?plan=balanced&day=2557&choice=hold');
+  await expect(page.getByRole('heading', { name: /Total worth/ })).toBeVisible();
+  const rates = page.locator('[data-tour="rate-card"]');
+  await expect(rates).toHaveCount(0);
+  // A year with six changes in it: still one card, from the first rate to the last.
+  await press(page, '+1 year');
+  await expect(rates).toContainText('Interest rates went up');
+  await expect(rates.getByRole('row')).toHaveCount(8);
+  await expect(rates.getByRole('row', { name: /^Savings 0\.25% 4\.0%/ })).toBeVisible();
+  // None of the old notices, one for each rate, and it stays closed on another screen and back.
+  await expect(page.locator('.banner')).not.toContainText('rate is now');
+  await rates.getByRole('button', { name: 'Got it' }).click();
+  await expect(rates).toHaveCount(0);
+  await page.getByRole('link', { name: 'Graphs', exact: true }).click();
+  await page.getByRole('link', { name: 'Home', exact: true }).click();
+  await expect(page.getByRole('heading', { name: /Total worth/ })).toBeVisible();
+  await expect(rates).toHaveCount(0);
+});
