@@ -125,6 +125,18 @@ for (const size of SIZES) {
       await expect(page.locator('.roster__row')).toHaveCount(25);
       await everyText(page, `teacher-day${day}-${size.name}`);
     }
+    // Somebody on the graph, on each side of it.
+    for (const key of ['Home', 'End']) {
+      await page.locator('[data-tour="class-graph"] [role="slider"]').first().focus();
+      await page.keyboard.press(key);
+      await expect(page.locator('.cg__tip')).toBeVisible();
+      await everyText(page, `graph-${key}-${size.name}`);
+    }
+    if (size.width > 900) {
+      await page.goto('./teacher?day=3654&present=on');
+      await expect(page.locator('.cg__box svg')).toHaveCount(2);
+      await everyText(page, `present-${size.name}`);
+    }
     await page.goto('./teacher/plan');
     await expect(page.locator('.unit__one')).toHaveCount(9);
     await everyText(page, `unit-plan-${size.name}`);

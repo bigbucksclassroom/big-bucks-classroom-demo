@@ -1,0 +1,187 @@
+/* The class graph. Its drawing is measured in sixteenths of a rem, so one unit is 1/16 rem. */
+.cg__tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.5rem), 1fr));
+  gap: 0.6rem;
+  margin: 0;
+}
+.cg__tiles div {
+  padding: 0.6rem min(0.9rem, 3vw);
+  border-radius: 10px;
+  background: var(--bb-purple-tint);
+}
+.cg__tiles dt {
+  color: var(--bb-ink-soft);
+  font-size: 0.9rem;
+}
+.cg__tiles dd {
+  margin: 0;
+  font-family: var(--bb-font-heading);
+  font-weight: 700;
+  font-size: min(1.4rem, 7.5vw);
+}
+.cg__part {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.6rem;
+}
+.cg__part + .cg__part {
+  margin-top: 0.75rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--bb-line);
+}
+.cg__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+}
+.cg__head h3 {
+  margin: 0;
+  font-family: var(--bb-font-heading);
+  font-size: 1.15rem;
+}
+.cg__head > span {
+  color: var(--bb-ink-soft);
+  font-size: 0.9rem;
+}
+.cg__key,
+.cg__notes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+.cg__notes {
+  display: grid;
+}
+.cg__key li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.cg__key li > span:last-child {
+  min-width: 0;
+}
+.cg__swatch {
+  flex: none;
+  width: 1.4rem;
+  height: 0.2rem;
+  border-radius: 2px;
+}
+.cg__swatch--band {
+  height: 0.75rem;
+  border: 1px solid #8a9590;
+  background: #dde4de;
+}
+.cg__dot {
+  flex: none;
+  width: 0.8rem;
+  height: 0.8rem;
+  border: 0.16rem solid var(--bb-ink-soft);
+  border-radius: 50%;
+  background: var(--bb-ink-soft);
+}
+.cg__dot--sold {
+  background: var(--bb-white);
+}
+.cg__box {
+  position: relative;
+  border-radius: 8px;
+  cursor: crosshair;
+  /* A finger can still scroll the page from here. */
+  touch-action: pan-y;
+}
+.cg__box:focus-visible {
+  outline: 3px solid var(--bb-purple);
+  outline-offset: 2px;
+}
+.cg__box svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.cg__rem {
+  position: absolute;
+  width: 1rem;
+  height: 1rem;
+  visibility: hidden;
+}
+.cg__grid {
+  stroke: #e6eae6;
+}
+.cg__box text {
+  font-family: var(--bb-font-body);
+}
+.cg__mark {
+  fill: var(--bb-ink-soft);
+  font-size: 12px;
+}
+.cg__name {
+  fill: var(--bb-ink);
+  font-size: 13px;
+  font-weight: 700;
+}
+.cg__end {
+  fill: var(--bb-ink);
+  font-size: 13px;
+}
+.cg__band {
+  fill: #dde4de;
+  stroke: #8a9590;
+  stroke-width: 0.75;
+}
+.cg__marker {
+  stroke-width: 1.2;
+  stroke-dasharray: 4 4;
+}
+.cg__marker--A {
+  stroke: #8a5410;
+}
+.cg__marker--B {
+  stroke: #5e6b80;
+}
+.cg__middle {
+  stroke: var(--bb-ink);
+  stroke-dasharray: 3 3;
+}
+.cg__line,
+.cg__halo {
+  fill: none;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+/* Keeps the lines clear of the band and of each other. */
+.cg__halo {
+  stroke: var(--bb-white);
+  stroke-width: 5.5;
+}
+.cg__ring {
+  fill: none;
+  stroke: var(--bb-ink);
+  stroke-width: 2;
+}
+.cg__tip {
+  position: absolute;
+  z-index: 2;
+  display: grid;
+  width: max-content;
+  max-width: 50%;
+  padding: 0.4rem 0.7rem;
+  border-radius: 8px;
+  background: var(--bb-ink);
+  color: var(--bb-white);
+  font-size: 0.85rem;
+  line-height: 1.4;
+  pointer-events: none;
+  transform: translate(0.9rem, -50%);
+}
+.cg__tip--left {
+  transform: translate(calc(-100% - 0.9rem), -50%);
+}

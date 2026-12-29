@@ -49,6 +49,10 @@ export const OPTION_TEXT = {
   gic: '#A82250',
 } as const;
 
+/** The class graph: a line for each plan, and the darker shade its name is written in. */
+export const PLAN_LINE = { saver: '#3B6EA8', balanced: '#1F7A4D', funds: '#C77D1A' } as const;
+export const PLAN_TEXT = { saver: '#2E5788', balanced: '#1F6B45', funds: '#8A5410' } as const;
+
 // ---- contrast maths (WCAG relative luminance) ----
 
 function channel(c: number): number {

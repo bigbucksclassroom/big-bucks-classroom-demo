@@ -2,7 +2,7 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { BRAND, contrast, INK, MOVE, OPTION, OPTION_TEXT } from './colours';
+import { BRAND, contrast, INK, MOVE, OPTION, OPTION_TEXT, PLAN_LINE, PLAN_TEXT } from './colours';
 
 const W = BRAND.white;
 
@@ -74,6 +74,18 @@ function cssFiles(dir: string): string[] {
     return statSync(p).isDirectory() ? cssFiles(p) : p.endsWith('.css') ? [p] : [];
   });
 }
+
+describe('the class graph', () => {
+  it('its lines stand out from white, and the plans’ names are readable', () => {
+    for (const line of Object.values(PLAN_LINE))
+      expect(contrast(line, W)).toBeGreaterThanOrEqual(3);
+    for (const name of Object.values(PLAN_TEXT))
+      expect(contrast(name, W)).toBeGreaterThanOrEqual(4.5);
+    // Names written over the band.
+    for (const name of Object.values(PLAN_TEXT))
+      expect(contrast(name, '#DDE4DE')).toBeGreaterThanOrEqual(4.5);
+  });
+});
 
 describe('stylesheets', () => {
   it('never use the savings gold as a text colour', () => {

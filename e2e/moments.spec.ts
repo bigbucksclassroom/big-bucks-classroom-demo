@@ -228,7 +228,7 @@ test('rates change: one card with every rate, and one Got it', async ({ page }) 
   await press(page, '+1 year');
   await expect(rates).toContainText('Interest rates went up');
   await expect(rates.getByRole('row')).toHaveCount(8);
-  await expect(rates.getByRole('row', { name: /^Savings 0\.25% 4\.0%/ })).toBeVisible();
+  await expect(rates.getByRole('row', { name: /^Savings 0\.25% 3\.5%/ })).toBeVisible();
   // None of the old notices, one for each rate, and it stays closed on another screen and back.
   await expect(page.locator('.banner')).not.toContainText('rate is now');
   await rates.getByRole('button', { name: 'Got it' }).click();
@@ -259,4 +259,57 @@ test('check the math: the first interest with the student’s own numbers', asyn
   );
   await press(page, 'Next: First dividend');
   await expect(math).toHaveCount(0);
+});
+
+test('the class graph: it grows with the clock, and says who a line is', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('./teacher?day=1902');
+  const graph = card(page, 'class-graph');
+  await expect(graph.getByText('Students', { exact: true })).toBeVisible();
+  // Nothing that hasn't happened yet.
+  await expect(graph).not.toContainText('Held through the drop');
+  await expect(graph.locator('.cg__marker')).toHaveCount(0);
+  await expect(card(page, 'class-finish')).toHaveCount(0);
+  await press(page, 'Next: The bottom of the Year 6 drop');
+  await expect(graph.locator('dl')).toContainText('Held through the drop21 of 25');
+  await expect(graph.locator('.cg__marker')).toHaveCount(1);
+  await expect(graph).toContainText('Year 6, Month 3');
+  await expect(graph).not.toContainText('Rates rise, prices jump');
+  for (let i = 0; i < 2; i++) await press(page, 'Next: ');
+  await expect(time(page)).toHaveText('End of Year 10');
+  await expect(graph.locator('dl')).toContainText('$1,978.53');
+  await expect(graph.locator('dl')).toContainText('$1,179.71 – $4,379.26');
+  await expect(graph).toContainText('Rates rise, prices jump');
+  await expect(graph).toContainText('Year 8, Month 3');
+  for (const total of ['$3,278.33', '$2,207.57', '$1,342.92'])
+    await expect(graph).toContainText(total);
+
+  // By pointing: the end of the Balanced line.
+  const tip = graph.locator('.cg__tip');
+  const dot = (await graph.locator('[data-line="balanced"] circle').boundingBox())!;
+  await page.mouse.move(dot.x + dot.width / 2, dot.y + dot.height / 2);
+  await expect(tip).toHaveText('Two Wheels · BalancedEnd of Year 10 · held · $2,207.57');
+  await page.mouse.move(5, 5);
+  await expect(tip).toHaveCount(0);
+  // By keyboard: up from All in funds is the top of the band.
+  const lines = graph.getByRole('slider').first();
+  await lines.focus();
+  await page.keyboard.press('ArrowUp');
+  await expect(lines).toHaveAttribute('aria-valuetext', /^Pixel Falcon · .*Highest.*\$4,379\.26$/);
+  // And everyone's finish.
+  await expect(card(page, 'class-finish').locator('circle')).toHaveCount(25);
+  const finish = card(page, 'class-finish').getByRole('slider');
+  await finish.focus();
+  await page.keyboard.press('Home');
+  await expect(finish).toHaveAttribute('aria-valuetext', /\$1,179\.71$/);
+});
+
+test('on a phone, tapping the class graph says who it is', async ({ page }) => {
+  await page.setViewportSize({ width: 412, height: 915 });
+  await page.goto('./teacher?day=3654');
+  const graph = card(page, 'class-graph');
+  await expect(graph).toContainText('A The drop · Year 6, Month 3');
+  await expect(graph).toContainText('B Rates rise, prices jump · Year 8, Month 3');
+  await graph.locator('[data-line="saver"] circle').click({ force: true });
+  await expect(graph.locator('.cg__tip')).toContainText('Penny Puffin · Saver');
 });

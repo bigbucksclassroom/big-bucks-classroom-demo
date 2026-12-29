@@ -11,6 +11,7 @@
 //   * p_day: the class clock's day number. Every read answers as of the newest snapshot on or
 //     before it. The dates inside are made up.
 
+import type { GraphFile } from '../teacher/graphData';
 import type { Tip } from './tips';
 import {
   bothPaths,
@@ -267,16 +268,18 @@ export interface ClassView {
   moments: Moment[];
   list: DaysFile;
   summary: SummaryFile;
+  graph: GraphFile;
 }
 /** Everything the teacher view shows on a day. The moments' days are the Balanced plan's. */
 export async function openClass(asked: number): Promise<ClassView> {
-  const [market, list, summary, moments] = await Promise.all([
+  const [market, list, summary, graph, moments] = await Promise.all([
     file<MarketFile>('market.json'),
     file<DaysFile>('class-days.json'),
     file<SummaryFile>('class-summary.json'),
+    file<GraphFile>('class-graph.json'),
     ADDED.teaching_moments({ p_account_id: PLANS[1].hold }) as Promise<Moment[]>,
   ]);
-  return { day: snapshotDay(market.days, asked), days: market.days, moments, list, summary };
+  return { day: snapshotDay(market.days, asked), days: market.days, moments, list, summary, graph };
 }
 // ---------------------------------------------------------------- the reveal
 

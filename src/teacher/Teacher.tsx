@@ -34,6 +34,7 @@ import '../kid/home/Home.css';
 import '../kid/tips/Tips.css';
 import { FIRST_DATE, formatDay } from '../lib/classTime';
 import { formatCents } from '../lib/money';
+import { ClassGraph } from './ClassGraph';
 import { QUESTIONS } from './questions';
 import './Teacher.css';
 
@@ -117,7 +118,7 @@ export default function Teacher() {
       <main className="splash" aria-busy="true" aria-label={DEMO_TEXT.loading} />
     );
 
-  const { day, moments, list, summary } = shown;
+  const { day, moments, list, summary, graph } = shown;
   const rows = classRows(list, summary, day);
   const settings = settingsFrom(search);
   const ranking = patienceRanking(list, summary, day);
@@ -160,6 +161,11 @@ export default function Teacher() {
       </div>
       <main className="teacher__main">
         <p className="teacher__sample">{DEMO_TEXT.teacherSample}</p>
+        <ClassGraph
+          graph={graph}
+          day={day}
+          nicknames={Object.fromEntries(list.students.map((s) => [s.id, s.nickname]))}
+        />
         <section className="card" aria-labelledby="h-glance" data-tour="teacher-class">
           <h2 id="h-glance" className="card__title">
             {DEMO_TEXT.glance}
