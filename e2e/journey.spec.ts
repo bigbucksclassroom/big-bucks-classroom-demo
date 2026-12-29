@@ -349,7 +349,8 @@ test('no calendar in the help, the tables or a tapped chart', async ({ page }) =
     if (await table.isVisible()) await table.click();
     const chart = page.locator('.ch-figure').first();
     if (await chart.isVisible()) {
-      await chart.scrollIntoViewIfNeeded();
+      // In the middle: at the top it can be under the clock.
+      await chart.evaluate((e) => e.scrollIntoView({ block: 'center' }));
       const b = (await chart.boundingBox())!;
       await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2);
       await expect(page.locator('.ch-tip')).toContainText(/Year 6, Month \d+, day \d+/);

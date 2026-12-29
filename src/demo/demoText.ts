@@ -5,6 +5,8 @@ export const DEMO_TEXT = {
   banner: 'DEMO · Made-up class and sample numbers',
   /** On a phone. */
   bannerShort: 'DEMO · Made-up class',
+  /** A phone, with the feedback link beside it. */
+  bannerTiny: 'DEMO',
   bannerHint: 'Open the demo welcome screen',
 
   name: 'Big Bucks Classroom',

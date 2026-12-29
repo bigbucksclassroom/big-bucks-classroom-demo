@@ -23,7 +23,9 @@ export function DemoBanner() {
       >
         <SmallLogo />
         <span className="demo-banner__long">{DEMO_TEXT.banner}</span>
-        <span className="demo-banner__short">{DEMO_TEXT.bannerShort}</span>
+        <span className="demo-banner__short">
+          {feedback ? DEMO_TEXT.bannerTiny : DEMO_TEXT.bannerShort}
+        </span>
       </Link>
       {feedback && <FeedbackLink className="demo-feedback">{DEMO_TEXT.feedbackShort}</FeedbackLink>}
       <DemoMenu />
