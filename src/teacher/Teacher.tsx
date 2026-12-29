@@ -154,6 +154,9 @@ export default function Teacher() {
           <Link to={`/teacher/plan${search}`} className="kid__switch">
             {DEMO_TEXT.unitPlan}
           </Link>
+          <Link to={`/teacher/guide${search}`} className="kid__switch">
+            {DEMO_TEXT.guide}
+          </Link>
           <Link to={back} className="kid__switch">
             {DEMO_TEXT.teacherBack}
           </Link>

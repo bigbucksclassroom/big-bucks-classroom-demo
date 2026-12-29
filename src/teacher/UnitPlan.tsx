@@ -53,6 +53,9 @@ export default function UnitPlan() {
           {DEMO_TEXT.unitPrint}
         </button>
       </div>
+      <p className="unit__guide">
+        {DEMO_TEXT.guideNew} <Link to={`/teacher/guide${search}`}>{DEMO_TEXT.guideRead}</Link>
+      </p>
       <header className="unit__head">
         <p className="unit__app">{DEMO_TEXT.name}</p>
         <h1>{DEMO_TEXT.unitPlan}</h1>

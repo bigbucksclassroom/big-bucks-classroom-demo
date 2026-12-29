@@ -75,6 +75,8 @@ Students see how they compare with the class average, and their own patience sco
 
 Every moment, its discussion questions and curriculum link, ready to print.
 
+New to investing? Read the 10-minute teacher guide. (a link)
+
 **Curriculum tag:** Supports the grade 8 outcomes
 
 ## Step 11 of 11: Coming soon

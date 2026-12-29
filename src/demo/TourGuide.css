@@ -72,6 +72,12 @@
   padding-bottom: 0.9rem;
   background: var(--bb-white);
 }
+.tour__link {
+  display: inline-block;
+  padding: 0.7rem 0;
+  color: var(--bb-purple);
+  font-weight: 600;
+}
 .tour__skip {
   min-height: 44px;
   margin-right: auto;

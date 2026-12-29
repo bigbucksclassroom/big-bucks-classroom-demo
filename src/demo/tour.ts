@@ -2,6 +2,8 @@
 // step is in the address ("&tour=3"), so a refresh stays put. TourGuide.tsx draws it, and
 // docs/tour-script.md is the same script to read (tour.test.ts checks the two match).
 
+import { DEMO_TEXT } from './demoText';
+
 /** Every part the walkthrough can point at: a data-tour="..." on the screen named here. Don't
  *  rename one without the walkthrough. e2e/tour.spec.ts checks every one is there. */
 export const TOUR = {
@@ -45,6 +47,8 @@ export interface Step {
   tag: string;
   at: string;
   anchor: keyof typeof TOUR;
+  /** One more line, a link that leaves the tour. */
+  link?: { lead: string; words: string; to: string };
   /** The part shown can be pressed. Everywhere else the page is locked. */
   live?: boolean;
 }
@@ -164,6 +168,7 @@ export const STEPS: Step[] = [
     n: 10,
     title: 'Plan your unit',
     words: 'Every moment, its discussion questions and curriculum link, ready to print.',
+    link: { lead: DEMO_TEXT.guideNew, words: DEMO_TEXT.guideRead, to: '/teacher/guide' },
     tag: 'Supports the grade 8 outcomes',
     at: '/teacher/plan?plan=balanced&day=1908&choice=hold&quiz=111',
     anchor: 'unit-plan',

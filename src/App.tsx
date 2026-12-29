@@ -5,6 +5,7 @@
 //   /plans            the plan picker
 //   /teacher          the teacher view
 //   /teacher/plan     the printable unit plan
+//   /teacher/guide    the teacher guide, printable too
 //   /next             Coming soon
 //   /kid              the student's Home
 //   /kid/graphs       Graphs
@@ -37,6 +38,7 @@ import Statements from './kid/learn/Statements';
 import Reveal from './kid/reveal/Reveal';
 import TipsScreen from './kid/tips/TipsScreen';
 import Teacher from './teacher/Teacher';
+import TeacherGuide from './teacher/TeacherGuide';
 import UnitPlan from './teacher/UnitPlan';
 
 // Graphs carries Recharts, so it loads only when the Graphs tab opens.
@@ -65,6 +67,7 @@ export default function App() {
                 <Route path="/next" element={<ComingSoon />} />
                 <Route path="/teacher" element={<Teacher />} />
                 <Route path="/teacher/plan" element={<UnitPlan />} />
+                <Route path="/teacher/guide" element={<TeacherGuide />} />
                 <Route path="/kid" element={<KidShell />}>
                   <Route index element={<Home />} />
                   <Route path="history" element={<History />} />

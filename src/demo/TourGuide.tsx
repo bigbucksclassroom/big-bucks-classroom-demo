@@ -3,7 +3,7 @@
 // keyboard stays in the bubble; a step marked `live` is the exception. The words and the steps are in tour.ts.
 
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { rememberInflation } from '../kid/learn/inflationSwitch';
 import { FeedbackLink } from './FeedbackLink';
 import { afterTour, DONE, ENDING, STEPS, TOUR_TEXT, tourAt, tourFrom } from './tour';
@@ -174,6 +174,14 @@ export function TourGuide() {
         {step && (
           <>
             <p id="p-tour">{step.words}</p>
+            {step.link && (
+              <p>
+                {step.link.lead}{' '}
+                <Link className="tour__link" to={step.link.to}>
+                  {step.link.words}
+                </Link>
+              </p>
+            )}
             <p className="tour__tag">
               <span className="sr-only">{TOUR_TEXT.tag}: </span>
               {step.tag}

@@ -11,7 +11,7 @@ function script(): string {
   const steps = STEPS.map((s) => {
     const parts = STEPS.filter((x) => x.n === s.n);
     const part = parts.length > 1 ? `, part ${parts.indexOf(s) + 1} of ${parts.length}` : '';
-    return `## Step ${s.n} of ${STEP_COUNT}${part}: ${s.title}\n\n${s.words}\n\n**Curriculum tag:** ${s.tag}\n`;
+    return `## Step ${s.n} of ${STEP_COUNT}${part}: ${s.title}\n\n${s.words}\n\n${s.link ? `${s.link.lead} ${s.link.words} (a link)\n\n` : ''}**Curriculum tag:** ${s.tag}\n`;
   });
   return `# Tour script
 

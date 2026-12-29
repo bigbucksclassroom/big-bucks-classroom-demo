@@ -27,7 +27,9 @@ const SCREENS: Record<string, string> = {
   reveal: '/kid/reveal?plan=balanced&day=3654&choice=hold',
   teacher: '/teacher?day=1908',
   presenting: '/teacher?day=1908&present=on',
+  'the class at the end': '/teacher?day=3654',
   'unit plan': '/teacher/plan',
+  'teacher guide': '/teacher/guide',
   ...Object.fromEntries([...STEPS.map((s) => s.id), DONE].map((id) => [`tour ${id}`, tourAt(id)])),
 };
 

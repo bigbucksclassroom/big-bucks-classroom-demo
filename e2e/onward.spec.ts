@@ -74,6 +74,7 @@ test('the logo is on every screen, drawn without a font', async ({ page }) => {
       'next',
       'teacher?day=1',
       'teacher/plan',
+      'teacher/guide',
       'kid?plan=balanced&day=1',
       'kid/graphs?plan=balanced&day=400',
       'kid/history?plan=balanced&day=400',

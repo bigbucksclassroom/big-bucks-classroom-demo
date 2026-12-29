@@ -140,6 +140,9 @@ for (const size of SIZES) {
     await page.goto('./teacher/plan');
     await expect(page.locator('.unit__one')).toHaveCount(9);
     await everyText(page, `unit-plan-${size.name}`);
+    await page.goto('./teacher/guide');
+    await expect(page.locator('.guide table')).toHaveCount(3);
+    await everyText(page, `guide-${size.name}`);
     // The longest dot's name, showing.
     await page.goto('./teacher?day=1');
     if (size.width < 600) await page.locator('.clock__toggle').click();

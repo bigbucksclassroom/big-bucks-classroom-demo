@@ -33,8 +33,8 @@ In real life, savings and GICs at Canadian banks are usually protected by CDIC u
 
 Students can check the app’s interest with one line of math. This covers the grade 8 outcome on calculating interest.
 
-```latex
-\text{interest for one day} = \text{balance} \times \text{yearly rate} \div 365
+```text
+interest for one day = balance × yearly rate ÷ 365
 ```
 
 **Worked example:** $300 in savings at 2% a year.
@@ -57,7 +57,7 @@ In Year 6 the funds fall fast, and each student decides whether to hold or sell.
 
 **Why prices drop:** a fund’s price is what people will pay for those companies today. When something scary happens, many people want out at once, buyers get scarce and prices fall, often faster than the companies themselves change.
 
-**What happens next in the app:** the drop is followed by a recovery. Students who held ride it back up. Students who sold locked in the loss, then bought back later at a higher price.
+**What happens next in the app:** the drop is followed by a recovery. Students who held ride it back up. Students who sold locked in the loss. Most bought back later at a higher price.
 
 **Be honest about real life:** broad markets have recovered from past drops, but nobody knows how long a recovery will take. Japan’s market took more than 30 years to get back to an old high. The lesson is not “markets always bounce back.” It is:
 
@@ -90,11 +90,13 @@ You control one class clock, so everyone lives through the same 10 years togethe
 2. **Early years:** move a year at a time. Ask who is ahead and why.
 3. **The drop (Year 6):** slow down to day by day. Students choose hold or sell before anyone sees what comes next.
 4. **Recovery:** keep going to Year 10. Compare holders and sellers.
-5. **Reveal:** show which real years the funds followed, the class results and the patience board.
+5. **Reveal:** show which real years the funds followed and the class results. Then open the patience board in your teacher view.
 
 **Don’t spoil it:** the years are disguised on purpose. Keep the real decade to yourself until the reveal; guessing it is half the fun.
 
-**The patience board** rewards holding through drops, not having the most money. If students ask why the richest student isn’t on top, that’s a discussion worth having: smart or lucky?
+**The patience board** rewards holding through drops, not having the most money. Each student sees only their own score; the class ranking is in your teacher view. If students ask why the richest student isn’t on top, that’s a discussion worth having: smart or lucky?
+
+A question worth asking at the reveal: the Saver who sold in the drop ends with more dollars than the $1,000 they started with, but those dollars buy less than $1,000 did in Year 1. Did they gain or lose? It’s the clearest way to show what inflation does.
 
 ### Words students will meet
 

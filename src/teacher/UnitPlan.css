@@ -29,6 +29,15 @@
   display: grid;
   gap: 0.4rem;
 }
+.unit__guide {
+  margin-bottom: 1rem !important;
+}
+.unit__guide a {
+  display: inline-block;
+  padding: 0.7rem 0;
+  color: var(--bb-purple);
+  font-weight: 600;
+}
 .unit__app {
   color: var(--bb-purple);
   font-weight: 700;
@@ -79,7 +88,8 @@
     background: #fff;
   }
   #root:has(.unit) .demo-bar,
-  .unit__bar {
+  .unit__bar,
+  .unit__guide {
     display: none;
   }
   .unit {
@@ -91,7 +101,7 @@
   }
   .unit,
   .unit * {
-    color: #000;
+    color: #000 !important;
   }
   .unit h1 {
     font-size: 20pt;

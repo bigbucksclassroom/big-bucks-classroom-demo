@@ -1,6 +1,7 @@
 // The class clock as a lesson map: Next, the timeline, day by day, and the printed unit plan.
 import { expect, test, type Page } from '@playwright/test';
 import { DEMO_TEXT } from '../src/demo/demoText.ts';
+import { tourAt } from '../src/demo/tour.ts';
 
 const time = (page: Page) => page.locator('.clock__time');
 const just = (page: Page) => page.locator('.clock__just');
@@ -197,6 +198,59 @@ test('the unit plan prints on two letter pages, in black on white', async ({ pag
   await expect(page.getByText(DEMO_TEXT.unitDraft)).toBeVisible();
   for (const one of await page.locator('.unit__one').all())
     await expect(one).toHaveCSS('break-inside', 'avoid');
+  const colours = await page.evaluate(() => [
+    ...new Set(
+      [...document.querySelectorAll('.unit, .unit *')].map((e) => getComputedStyle(e).color),
+    ),
+  ]);
+  expect(colours).toEqual(['rgb(0, 0, 0)']);
+});
+
+test('the teacher guide: from the teacher view, the unit plan and the tour', async ({ page }) => {
+  const title = page.getByRole('heading', { level: 1, name: /Teacher quick guide/ });
+  await page.goto('./teacher?plan=balanced&day=400');
+  await page.getByRole('link', { name: DEMO_TEXT.guide }).click();
+  await expect(title).toBeVisible();
+  await expect(page.locator('.guide__formula')).toHaveText(
+    'interest for one day = balance × yearly rate ÷ 365',
+  );
+  await expect(page.getByRole('table')).toHaveCount(3);
+  await expect(page.locator('.guide__text')).toContainText('Did they gain or lose?');
+  await page.evaluate(() => {
+    const w = window as unknown as { printed: number };
+    w.printed = 0;
+    window.print = () => void w.printed++;
+  });
+  await page.getByRole('button', { name: DEMO_TEXT.unitPrint }).click();
+  expect(await page.evaluate(() => (window as unknown as { printed: number }).printed)).toBe(1);
+  await page.getByRole('link', { name: DEMO_TEXT.unitBack }).click();
+  await expect(page).toHaveURL(/\/teacher\?plan=balanced&day=400$/);
+  await page.goto('./teacher/plan');
+  await page.getByRole('link', { name: DEMO_TEXT.guideRead }).click();
+  await expect(title).toBeVisible();
+  await page.goto(`.${tourAt('10')}`);
+  await page.getByRole('dialog').getByRole('link', { name: DEMO_TEXT.guideRead }).click();
+  await expect(title).toBeVisible();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await page.goto('./');
+  await expect(page.locator('a[href*="guide"]')).toHaveCount(0);
+});
+
+test('the teacher guide prints on a few letter pages, black, with no table cut', async ({
+  page,
+}) => {
+  await page.goto('./teacher/guide');
+  await expect(page.locator('.guide table')).toHaveCount(3);
+  const pdf = (await page.pdf({ preferCSSPageSize: true })).toString('latin1');
+  // Three with the fonts of a Windows computer; wider fonts can need a fourth.
+  expect(pdf.match(/\/Type\s*\/Page\b/g)!.length).toBeLessThanOrEqual(4);
+  await page.emulateMedia({ media: 'print' });
+  await expect(page.getByRole('button', { name: DEMO_TEXT.unitPrint })).toBeHidden();
+  await expect(page.locator('.demo-bar')).toBeHidden();
+  for (const t of await page.locator('.guide .table').all())
+    await expect(t).toHaveCSS('break-inside', 'avoid');
+  // 11 points.
+  await expect(page.locator('.guide__text > p').first()).toHaveCSS('font-size', /^14\.6+7?px$/);
   const colours = await page.evaluate(() => [
     ...new Set(
       [...document.querySelectorAll('.unit, .unit *')].map((e) => getComputedStyle(e).color),
