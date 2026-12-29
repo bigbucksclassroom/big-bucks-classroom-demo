@@ -93,13 +93,14 @@
   white-space: nowrap;
 }
 
-/* The patience board */
+/* The patience score, and the teacher's board */
 .board p {
   margin: 0;
 }
 .board__list {
   display: grid;
-  gap: 0.25rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  gap: 0.25rem 1rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -123,16 +124,35 @@
     gap: 0;
   }
 }
-.board__row--me {
-  background: var(--bb-gold);
-}
 .board__place {
   font-weight: 600;
 }
 .board__name {
   overflow-wrap: anywhere;
 }
-.board__you {
+.board__points {
+  font-family: var(--bb-font-heading);
+  font-weight: 700;
+  font-size: 1.5rem;
+}
+.board__why {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+}
+.board__why div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.35rem 0.7rem;
+  border-radius: 8px;
+  background: var(--bb-page);
+}
+.board__why dt {
+  min-width: 0;
+}
+.board__why dd {
+  margin: 0;
   font-weight: 700;
 }
 .board__how summary {

@@ -23,7 +23,7 @@
   display: none;
 }
 /* Too narrow for columns: a row is a list, with each column's name beside its figure. */
-@container (max-width: 19rem) {
+@container (max-width: 17rem) {
   .table:not(.table--wordy) :is(table, tbody, tr, th, td) {
     display: block;
   }

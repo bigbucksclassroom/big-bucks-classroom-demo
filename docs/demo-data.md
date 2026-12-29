@@ -32,7 +32,6 @@ Days are numbers: day 1 is the class's first day, and day 3654 the last.
 | `class-home.json`            | The class average and typical mix, and the six students' totals     |
 | `class-days.json`            | Every student's total and mix, for the teacher view                 |
 | `class-summary.json`         | All 25 students at each month's end: badges, sales and points       |
-| `class-board.json`           | The patience board, month by month                                  |
 | `class-patience.json`        | The six students' own points, and what earned them                  |
 | `class-graph.json`           | The class graph: the band, each plan's middle student, a dot each   |
 | `first-interest.json`        | The six students' first interest, worked out line by line           |

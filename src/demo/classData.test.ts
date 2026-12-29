@@ -4,15 +4,15 @@ import { describe, expect, it } from 'vitest';
 import { linesWithNames, NAMES_FILES, parseNames } from '../../scripts/ci/check-names';
 import { market, readData } from '../test/data';
 import { dropWords } from '../kid/class/ClassCards';
-import { standing } from '../kid/class/PatienceBoard';
 import {
   bothPaths,
   classBadges,
   classHome,
   classRows,
   LAST,
-  patienceBoard,
-  type BoardFile,
+  myPatience,
+  patienceRanking,
+  type PatienceFile,
   PATHS_DAY,
   spotlight,
   type DaysFile,
@@ -100,8 +100,8 @@ describe('both paths', () => {
   });
 });
 
-describe('the patience board', () => {
-  const board = readData<BoardFile>('class-board.json');
+describe('patience points', () => {
+  const patience = readData<PatienceFile>('class-patience.json');
   const end = summary.students.map((s) => ({ ...s, final: s.points.at(-1)! }));
   const soldOnce = (s: (typeof end)[number]) => s.events.some((e) => e.event === 'sold');
   it('puts everyone who held ahead of everyone who sold', () => {
@@ -110,43 +110,46 @@ describe('the patience board', () => {
     expect([held.length, sold.length]).toEqual([18, 7]);
     expect(Math.min(...held)).toBeGreaterThan(Math.max(...sold));
   });
-  it('has the All in funds holder in the top 5', () => {
-    const b = patienceBoard(board, summary, 's02', LAST)!;
-    expect(b.short).toBe(0);
-    expect(b.top.map((t) => t.id)).toContain('s02');
-  });
-  it('every month: the right points, the top places, and how far off', () => {
-    board.month_ends.forEach((day, m) => {
-      const now = summary.students.map((s) => s.points[m]).sort((a, b) => b - a);
-      for (const id of Object.keys(board.students)) {
-        const b = patienceBoard(board, summary, id, day)!;
-        expect(b.points).toBe(summary.students.find((s) => s.id === id)!.points[m]);
-        // Their own place, counted the long way.
-        expect(now.indexOf(b.points) + 1).toBe(b.place);
-        expect(now.filter((p) => p === b.points)).toHaveLength(b.tied + 1);
-        const listed = b.top.find((t) => t.id === id);
-        if (listed) expect([listed.place, listed.nickname]).toEqual([b.place, b.nickname]);
-        expect(b.short).toBe(Math.max(0, now[4] - b.points));
-        expect(b.top.map((t) => t.points)).toEqual(now.slice(0, b.top.length));
-        expect(now.filter((p) => p >= now[4])).toHaveLength(b.top.length + b.alsoTied);
+  it('every month: the class in order, with everybody in it and a tie sharing a place', () => {
+    summary.month_ends.forEach((day, m) => {
+      const all = patienceRanking(list, summary, day)!;
+      expect(all).toHaveLength(25);
+      const points = all.map((r) => r.points);
+      expect(points).toEqual([...points].sort((a, b) => b - a));
+      for (const r of all) {
+        expect(points.indexOf(r.points) + 1).toBe(r.place);
+        expect(r.points).toBe(summary.students.find((s) => s.id === r.id)!.points[m]);
       }
     });
+    expect(patienceRanking(list, summary, 30)).toBeNull();
   });
-  it('says where they stand, ties and all', () => {
-    const b = { top: [], alsoTied: 0, nickname: 'Cozy Acorn', points: 20 };
-    const at = (place: number, tied: number, short = 0) => standing({ ...b, place, tied, short });
-    expect(at(1, 15)).toBe("You: 20 pts. You're tied for 1st with 15 others.");
-    expect(at(2, 1)).toBe("You: 20 pts. You're tied for 2nd with 1 other.");
-    expect(at(3, 0)).toBe("You: 20 pts. You're in 3rd place.");
-    expect(at(11, 0, 83)).toBe("You: 20 pts. You're in 11th place. 83 more to reach the top 5.");
-    expect(at(22, 0, 5)).toContain('22nd');
+  it('a student gets their own points and reasons, which add up, and nobody else’s', () => {
+    expect(myPatience(patience, 's03', LAST)).toEqual({
+      points: 597,
+      reasons: [
+        { key: 'drops', points: 350 },
+        { key: 'years', points: 200 },
+        { key: 'gics', points: 27 },
+        { key: 'mix', points: 20 },
+      ],
+    });
+    // Nothing for GICs without any.
+    expect(myPatience(patience, 's02', LAST)!.reasons.map((r) => r.key)).toEqual([
+      'drops',
+      'years',
+    ]);
+    for (const id of Object.keys(patience.students))
+      for (const day of [31, 400, 2003, LAST]) {
+        const mine = myPatience(patience, id, day)!;
+        expect(mine.reasons.reduce((n, r) => n + r.points, 0)).toBe(mine.points);
+      }
   });
   it('never goes down, has no money in it, and waits for the first month’s end', () => {
     for (const s of summary.students)
       expect(s.points.every((p, i) => i === 0 || p >= s.points[i - 1])).toBe(true);
-    expect(JSON.stringify(board)).not.toMatch(/cents|total|\$/);
-    expect(patienceBoard(board, summary, 's01', 30)).toBeNull();
-    expect(patienceBoard(board, summary, 's01', 31)).not.toBeNull();
+    expect(JSON.stringify(patience)).not.toMatch(/cents|total|\$/);
+    expect(myPatience(patience, 's01', 30)).toBeNull();
+    expect(myPatience(patience, 's01', 31)).not.toBeNull();
   });
   it('nicknames: one each, nobody’s real name, and none on the private list when it’s here', () => {
     const nicknames = list.students.map((s) => s.nickname);

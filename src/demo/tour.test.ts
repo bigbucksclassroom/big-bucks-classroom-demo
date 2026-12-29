@@ -48,12 +48,12 @@ describe('the walkthrough', () => {
   it('closing it clears its samples, and the ways on never had them', () => {
     for (const s of STEPS) {
       const [path, search = ''] = tourAt(s.id).split('?');
-      expect(afterTour(path, search)).not.toMatch(/quiz=|choice=|board=|tips=|tour=/);
+      expect(afterTour(path, search)).not.toMatch(/quiz=|choice=|tips=|tour=/);
     }
-    expect(afterTour('/kid', '?plan=balanced&day=2003&choice=hold&board=on&tour=9b')).toBe(
+    expect(afterTour('/kid', '?plan=balanced&day=2003&choice=hold&tour=9b')).toBe(
       '/kid?plan=balanced&day=2003',
     );
-    for (const t of ENDING.tries) expect(t.to).not.toMatch(/quiz=|choice=|board=|tips=/);
+    for (const t of ENDING.tries) expect(t.to).not.toMatch(/quiz=|choice=|tips=/);
   });
   it(`matches ${DOC}`, () => {
     if (process.env.WRITE_TOUR) writeFileSync(DOC, script());

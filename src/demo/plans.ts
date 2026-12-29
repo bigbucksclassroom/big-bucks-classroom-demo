@@ -91,8 +91,6 @@ export const START_DAY = 1;
 export interface Settings {
   /** The quiz answers (quiz.ts), once it's been taken. */
   quiz?: string;
-  /** The patience board is switched on. */
-  board?: boolean;
   /** "Did you know?" tips are switched off. */
   noTips?: boolean;
   /** An animal for a picture, instead of initials. */
@@ -107,7 +105,6 @@ export interface Place extends Settings {
 }
 
 const SETTINGS = [
-  ['board', 'board', 'on'],
   ['noTips', 'tips', 'off'],
   ['animal', 'pic', 'animal'],
 ] as const;

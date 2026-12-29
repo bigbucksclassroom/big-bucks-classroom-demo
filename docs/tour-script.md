@@ -67,7 +67,7 @@ See the whole class at a glance, with questions ready for each big moment. In th
 
 ## Step 9 of 11, part 2 of 2: What students see
 
-Students see how they compare with the class average. You can also turn on a board that rewards patience, not money.
+Students see how they compare with the class average, and their own patience score. The ranking stays in your teacher view.
 
 **Curriculum tag:** Supports the grade 8 outcomes
 

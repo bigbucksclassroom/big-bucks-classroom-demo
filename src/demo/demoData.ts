@@ -15,11 +15,11 @@ import type { Tip } from './tips';
 import {
   bothPaths,
   classHome,
-  patienceBoard,
+  myPatience,
   planOf,
-  type BoardFile,
   type DaysFile,
   type HomeFile,
+  type PatienceFile,
   type SummaryFile,
 } from './classData';
 import { rateChanges } from '../kid/home/rateChanges';
@@ -143,14 +143,13 @@ const ADDED: Record<string, (args: Args) => Promise<unknown>> = {
     const f = await file<HomeFile>('class-home.json');
     return classHome(f, String(args.p_account_id), snapshotDay(f.days, dayOf(args)));
   },
-  /** The patience board at the newest month's end, by nickname and points. */
-  patience_board: async (args) => {
-    const [board, summary] = await Promise.all([
-      file<BoardFile>('class-board.json'),
-      file<SummaryFile>('class-summary.json'),
-    ]);
-    return patienceBoard(board, summary, String(args.p_account_id), dayOf(args));
-  },
+  /** A student's own patience points at the newest month's end, and what earned them. */
+  my_patience: async (args) =>
+    myPatience(
+      await file<PatienceFile>('class-patience.json'),
+      String(args.p_account_id),
+      dayOf(args),
+    ),
   /** What the plan came to if held, and if sold, once the two have had time to part. */
   both_paths: async (args) => {
     const f = await file<HomeFile>('class-home.json');

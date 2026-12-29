@@ -92,12 +92,12 @@ test('the other two ways on from the end', async ({ page }) => {
   await expect(page.locator('.infl__total')).toBeVisible();
 });
 
-test('closing the tour clears its quiz, choice and board', async ({ page }) => {
+test('closing the tour clears its quiz and choice', async ({ page }) => {
   for (const id of ['3', '7b', '9', '9b']) {
     await page.goto(`.${tourAt(id)}`);
     await press(page, TOUR_TEXT.skip);
     await expect(bubble(page)).toHaveCount(0);
-    await expect(page).not.toHaveURL(/quiz=|choice=|board=|tips=|tour=/);
+    await expect(page).not.toHaveURL(/quiz=|choice=|tips=|tour=/);
   }
   await expect(page.locator('[data-tour="you-vs-class"]')).toBeVisible();
   await expect(page.locator('[data-tour="patience-board"]')).toHaveCount(0);

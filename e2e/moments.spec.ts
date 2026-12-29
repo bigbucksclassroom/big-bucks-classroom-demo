@@ -145,7 +145,7 @@ test('the reveal: only at the end, and only then are its files asked for', async
   expect(secret()).toHaveLength(2);
 });
 
-test('the teacher view: the class clock, the list, the moments and the switch', async ({
+test('the teacher view: the class clock, the list, the moments and the ranking', async ({
   page,
 }) => {
   await page.goto('./');
@@ -170,43 +170,33 @@ test('the teacher view: the class clock, the list, the moments and the switch', 
     expect(asks === 2 || asks === 3).toBe(true);
   }
   await expect(page.getByText(DEMO_TEXT.moneyNote)).toBeVisible();
-  const board = page.getByRole('switch', { name: DEMO_TEXT.boardSwitch });
-  await expect(board).toHaveAttribute('aria-checked', 'false');
-  await board.click();
-  await expect(board).toHaveAttribute('aria-checked', 'true');
-  await page.reload();
-  await expect(board).toHaveAttribute('aria-checked', 'true');
-  // It's on the student's Home from now on, whichever plan is picked.
-  await page.getByRole('link', { name: DEMO_TEXT.teacherBack }).click();
-  await page.locator('.plan', { hasText: 'All in funds' }).click();
-  await expect(card(page, 'patience-board')).toContainText(DEMO_TEXT.boardEmpty);
+  // The class's ranking is here, and nowhere a student can see.
+  const board = card(page, 'patience-board');
+  await expect(board.locator('.board__row')).toHaveCount(25);
+  await expect(board).not.toContainText('$');
+  await expect(page.getByRole('switch')).toHaveCount(1);
 });
 
-test('the patience board: off until switched on, with nicknames and points only', async ({
+test('patience: students see their own score and what earned it, and no ranking', async ({
   page,
 }) => {
-  await page.goto('./kid?plan=saver&day=3654&choice=hold');
-  await expect(card(page, 'you-vs-class')).toBeVisible();
+  await page.goto('./kid?plan=saver&day=1');
+  await expect(card(page, 'patience')).toContainText(DEMO_TEXT.boardEmpty);
+  // An old link with the board switched on is no different.
+  await page.goto('./kid?plan=saver&day=3654&choice=hold&board=on');
+  const mine = card(page, 'patience');
+  await expect(mine).toContainText('597 points');
+  await expect(mine.locator('dt')).toHaveText(Object.values(DEMO_TEXT.patienceFor));
+  await expect(mine.locator('dd')).toHaveText(['350', '200', '27', '20']);
+  await expect(mine).not.toContainText('$');
   await expect(card(page, 'patience-board')).toHaveCount(0);
+  await expect(page.getByText('Sunny Compass')).toHaveCount(0);
+  await mine.getByText(DEMO_TEXT.boardHow).click();
+  await expect(mine).toContainText(DEMO_TEXT.boardMoney);
   await page.getByRole('link', { name: DEMO_TEXT.teacherView }).click();
-  await page.getByRole('switch', { name: DEMO_TEXT.boardSwitch }).click();
-  await page.getByRole('link', { name: DEMO_TEXT.teacherBack }).click();
-  const board = card(page, 'patience-board');
-  // The top ones, and then the student's own.
-  await expect(board.locator('.board__row')).toHaveCount(7);
-  await expect(board.locator('.board__row').last()).toContainText('Cozy Acorn (you)597');
-  await expect(board.locator('.board__row').first()).toContainText('Sunny Compass698');
-  await expect(board).toContainText(
-    "You: 597 pts. You're in 15th place. 83 more to reach the top 5.",
+  await expect(card(page, 'patience-board').locator('.board__row').first()).toContainText(
+    'Sunny Compass',
   );
-  await expect(board).toContainText(DEMO_TEXT.boardCool);
-  await expect(board).not.toContainText('$');
-  await board.getByText(DEMO_TEXT.boardHow).click();
-  await expect(board).toContainText(DEMO_TEXT.boardMoney);
-  // The All in funds holder is on it.
-  await page.goto('./kid?plan=funds&day=3654&choice=hold&board=on');
-  await expect(board).toContainText("You: 680 pts. You're tied for 4th with 2 others.");
-  await expect(board.locator('.board__row--me')).toContainText('Rocket Otter (you)');
 });
 
 test('to the teacher view and back keeps the plan, and can’t skip the drop’s choice', async ({

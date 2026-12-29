@@ -19,8 +19,10 @@ export const TOUR = {
   'both-paths': '/kid?plan=balanced&day=2997&choice=hold',
   reveal: '/kid/reveal?plan=balanced&day=3654&choice=hold',
   'you-vs-class': '/kid?plan=balanced&day=400',
-  'patience-board': '/kid?plan=balanced&day=400&board=on',
-  'class-cards': '/kid?plan=balanced&day=400&board=on',
+  patience: '/kid?plan=balanced&day=400',
+  'class-cards': '/kid?plan=balanced&day=400',
+  'patience-board': '/teacher?day=1908',
+  'rate-card': '/kid?plan=balanced&day=2619&choice=hold',
   'teacher-clock': '/teacher?day=1908',
   'teacher-class': '/teacher?day=1908',
   'teacher-moments': '/teacher?day=1908',
@@ -148,9 +150,9 @@ export const STEPS: Step[] = [
     n: 9,
     title: 'What students see',
     words:
-      'Students see how they compare with the class average. You can also turn on a board that rewards patience, not money.',
+      'Students see how they compare with the class average, and their own patience score. The ranking stays in your teacher view.',
     tag: 'Supports the grade 8 outcomes',
-    at: '/kid?plan=balanced&day=2003&choice=hold&quiz=111&board=on&tips=off',
+    at: '/kid?plan=balanced&day=2003&choice=hold&quiz=111&tips=off',
     anchor: 'class-cards',
   },
   {
@@ -212,7 +214,7 @@ export function tourAt(id: string): string {
 /** The address to stay on when the tour closes: its sample answers, choice and switches go with it. */
 export function afterTour(pathname: string, search: string): string {
   const q = new URLSearchParams(search);
-  for (const key of ['tour', 'tips', 'quiz', 'choice', 'board']) q.delete(key);
+  for (const key of ['tour', 'tips', 'quiz', 'choice']) q.delete(key);
   return q.size ? `${pathname}?${q}` : pathname;
 }
 /** Whether the page under the tour is locked. */

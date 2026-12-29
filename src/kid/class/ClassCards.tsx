@@ -1,4 +1,4 @@
-// Home's class cards: You vs the class, and (later on) the two paths from the drop. Nobody else's
+// Home's class cards: You vs the class, your patience score, and (later on) the two paths from the drop. Nobody else's
 // balance is ever here, only the class's average.
 
 import { DEMO_TEXT } from '../../demo/demoText';
@@ -7,7 +7,7 @@ import { formatCents } from '../../lib/money';
 import { useKidView } from '../kidView';
 import { useRead } from './useRead';
 import { MixBar } from './MixBar';
-import { PatienceBoard } from './PatienceBoard';
+import { PatienceCard } from './PatienceCard';
 import './ClassCards.css';
 
 export function ClassCards() {
@@ -18,7 +18,7 @@ export function ClassCards() {
   return (
     <div className="home__class" data-tour="class-cards">
       <VsCard vs={vs} sold={view.choice === 'sell'} />
-      {view.settings.board && <PatienceBoard />}
+      <PatienceCard />
       {paths && <PathsCard paths={paths} sold={view.choice === 'sell'} end={view.day === LAST} />}
     </div>
   );

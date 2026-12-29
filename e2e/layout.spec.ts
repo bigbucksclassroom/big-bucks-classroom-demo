@@ -99,7 +99,7 @@ for (const size of SIZES) {
     await page.getByRole('link', { name: DEMO_TEXT.changePlan }).click();
     await expect(page.getByText(DEMO_TEXT.pickAgain)).toBeVisible();
     await everyText(page, `start-over-${size.name}`);
-    await page.goto(at('', 3654, 'funds') + '&choice=hold&board=on');
+    await page.goto(at('', 3654, 'funds') + '&choice=hold');
     await expect(page.getByRole('heading', { name: DEMO_TEXT.pathsTitle })).toBeVisible();
     await page.getByText(DEMO_TEXT.boardHow).click();
     await everyText(page, `class-cards-${size.name}`);

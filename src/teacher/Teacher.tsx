@@ -5,7 +5,13 @@
 import { useEffect, useLayoutEffect, useState, type MouseEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { BadgeIcon } from '../components/Icon';
-import { classBadges, classRows, spotlight, type ClassRow } from '../demo/classData';
+import {
+  classBadges,
+  classRows,
+  patienceRanking,
+  spotlight,
+  type ClassRow,
+} from '../demo/classData';
 import { openClass, type ClassView } from '../demo/demoData';
 import { DEMO_TEXT } from '../demo/demoText';
 import {
@@ -23,6 +29,7 @@ import { classTips, INFLATION_TIP } from '../demo/tips';
 import { dateOf, snapshotDay } from '../demo/rebuild';
 import { ClockBar, type Step } from '../kid/ClockBar';
 import { MixBar } from '../kid/class/MixBar';
+import { PointsHelp } from '../kid/class/PatienceCard';
 import '../kid/home/Home.css';
 import '../kid/tips/Tips.css';
 import { FIRST_DATE, formatDay } from '../lib/classTime';
@@ -113,7 +120,7 @@ export default function Teacher() {
   const { day, moments, list, summary } = shown;
   const rows = classRows(list, summary, day);
   const settings = settingsFrom(search);
-  const board = settings.board === true;
+  const ranking = patienceRanking(list, summary, day);
   const presenting = isPresenting(search);
   // The student's own clock still can't pass the drop without a choice.
   const place = placeFrom(search);
@@ -209,6 +216,29 @@ export default function Teacher() {
             ))}
           </ol>
         </section>
+        <section className="card board" aria-labelledby="h-board" data-tour="patience-board">
+          <h2 id="h-board" className="card__title">
+            {DEMO_TEXT.boardTitle}
+          </h2>
+          <p className="muted">{DEMO_TEXT.boardNote}</p>
+          {!ranking ? (
+            <p className="muted">{DEMO_TEXT.boardEmpty}</p>
+          ) : (
+            <ol className="board__list">
+              {ranking.map((r) => (
+                // The list's own numbers would be wrong after a tie.
+                <li key={r.id} className="board__row" value={r.place}>
+                  <span className="board__place">{r.place}</span>
+                  <span className="board__name">
+                    {r.name} <span className="roster__nick">{r.nickname}</span>
+                  </span>
+                  <strong>{r.points}</strong>
+                </li>
+              ))}
+            </ol>
+          )}
+          <PointsHelp />
+        </section>
         <section className="card" aria-labelledby="h-tips">
           <h2 id="h-tips" className="card__title">
             {DEMO_TEXT.tipsSeen}
@@ -230,12 +260,6 @@ export default function Teacher() {
           <h2 id="h-switches" className="card__title">
             {DEMO_TEXT.switches}
           </h2>
-          <Switch
-            on={board}
-            flip={() => change('board', board ? null : 'on')}
-            name={DEMO_TEXT.boardSwitch}
-            note={DEMO_TEXT.boardNote}
-          />
           <Switch
             on={!settings.noTips}
             flip={() => change('tips', settings.noTips ? null : 'off')}

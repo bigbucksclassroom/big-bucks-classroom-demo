@@ -106,11 +106,18 @@ export const DEMO_TEXT = {
   classAverage: 'Class average',
   typicalMix: 'Typical mix',
 
+  patienceTitle: 'Your patience score',
+  patienceNone: 'No points yet.',
+  patienceFor: {
+    drops: 'Held through big drops',
+    years: 'Full years without selling funds',
+    gics: 'GICs kept until they matured',
+    mix: 'Had savings, GICs and funds together',
+  },
   boardTitle: 'Patience board',
+  boardNote: 'Only you see this ranking. Each student sees their own score, and what earned it.',
   boardEmpty: 'Points are counted at the end of each month.',
   boardHow: 'How points work',
-  boardCool:
-    'Cool under pressure: you earn points for holding through a drop, and a few extra the more you had riding on it.',
   boardRules: [
     'Hold all your funds through a big drop: 150, plus up to 100 for the share of your money in funds.',
     'Go a full year without selling any funds: 20.',
@@ -156,8 +163,6 @@ export const DEMO_TEXT = {
   moments: 'Lesson moments',
   momentsNote: 'Jump to a moment, then talk it over.',
   switches: 'Switches',
-  boardSwitch: 'Patience board',
-  boardNote: 'Shows on the student Home screen. Points are for patience, never for how much money.',
   tipsSwitch: 'Tips for students',
   tipsNote: 'Short "Did you know?" tips on the student screens, at most one for each clock step.',
   tipsSeen: 'Tips your class has seen so far',

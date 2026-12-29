@@ -155,11 +155,11 @@ describe('addresses', () => {
     const path = kidPath(sold, '', { g: 'funds' });
     expect(path).toBe('/kid?plan=saver&day=1908&choice=sell&g=funds');
     expect(placeFrom(path.slice(path.indexOf('?')))).toEqual(sold);
-    const all = { plan: funds, day: 5, choice: 'hold' as const, quiz: '120', board: true };
+    const all = { plan: funds, day: 5, choice: 'hold' as const, quiz: '120' };
     const long = kidPath(all);
-    expect(long).toBe('/kid?plan=funds&day=5&choice=hold&quiz=120&board=on');
+    expect(long).toBe('/kid?plan=funds&day=5&choice=hold&quiz=120');
     expect(placeFrom(long.slice(4))).toEqual(all);
-    expect(placeFrom('?plan=funds&day=5&quiz=1-0&board=off&choice=maybe')).toEqual({
+    expect(placeFrom('?plan=funds&day=5&quiz=1-0&choice=maybe')).toEqual({
       plan: funds,
       day: 5,
       choice: null,

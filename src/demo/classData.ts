@@ -62,47 +62,57 @@ export function bothPaths(f: HomeFile, plan: Plan, day: number): Paths | null {
   if (day < PATHS_DAY || i < 0) return null;
   return { hold: f.students[plan.hold].total[i], sell: f.students[plan.sell].total[i] };
 }
-export interface BoardFile {
+export type PatienceReason = 'drops' | 'years' | 'gics' | 'mix';
+export interface PatienceFile {
   month_ends: number[];
-  months: {
-    top: [id: string, nickname: string, points: number, place: number][];
-    also_tied: number;
-  }[];
-  students: Record<string, { points: number[]; short: number[] }>;
+  students: Record<string, { points: number[]; reasons: Record<PatienceReason, number[]> }>;
 }
-export interface Board {
-  top: { id: string; nickname: string; points: number; place: number }[];
-  /** Others tied with the last place on the list. */
-  alsoTied: number;
+export interface Patience {
   points: number;
-  /** How many more to reach the top 5: 0 is in it. */
-  short: number;
-  /** Their own place, and how many others share it. */
-  place: number;
-  tied: number;
-  nickname: string;
+  /** What earned them, leaving out anything that hasn't yet. They add up to the points. */
+  reasons: { key: PatienceReason; points: number }[];
 }
-/** The patience board at the newest month's end; null in the first month, before any is counted. */
-export function patienceBoard(
-  f: BoardFile,
-  summary: SummaryFile,
-  id: string,
-  day: number,
-): Board | null {
-  const m = f.month_ends.filter((n) => n <= day).length - 1;
+const monthsCounted = (f: { month_ends: number[] }, day: number) =>
+  f.month_ends.filter((n) => n <= day).length;
+
+/** A student's own points at the newest month's end; null in the first month, before any. */
+export function myPatience(f: PatienceFile, id: string, day: number): Patience | null {
+  const m = monthsCounted(f, day) - 1;
   const me = f.students[id];
   if (m < 0 || !me) return null;
-  const { top, also_tied } = f.months[m];
-  const all = summary.students.map((s) => s.points[m]);
   return {
-    top: top.map(([who, nickname, points, place]) => ({ id: who, nickname, points, place })),
-    alsoTied: also_tied,
     points: me.points[m],
-    short: me.short[m],
-    nickname: summary.students.find((s) => s.id === id)!.nickname,
-    place: all.filter((p) => p > me.points[m]).length + 1,
-    tied: all.filter((p) => p === me.points[m]).length - 1,
+    reasons: (Object.entries(me.reasons) as [PatienceReason, number[]][])
+      .map(([key, points]) => ({ key, points: points[m] }))
+      .filter((r) => r.points > 0),
   };
+}
+
+export interface Ranked {
+  id: string;
+  name: string;
+  nickname: string;
+  points: number;
+  /** A tie shares one. */
+  place: number;
+}
+/** The whole class by points, for the teacher; null in the first month. */
+export function patienceRanking(
+  days: DaysFile,
+  summary: SummaryFile,
+  day: number,
+): Ranked[] | null {
+  const m = monthsCounted(summary, day) - 1;
+  if (m < 0) return null;
+  return summary.students
+    .map((s) => ({
+      id: s.id,
+      name: days.students.find((d) => d.id === s.id)!.name,
+      nickname: s.nickname,
+      points: s.points[m],
+      place: s.place[m],
+    }))
+    .sort((a, b) => a.place - b.place || a.name.localeCompare(b.name));
 }
 export const planOf = (id: string) => PLANS.find((p) => p.hold === id || p.sell === id);
 
