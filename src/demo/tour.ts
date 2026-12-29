@@ -49,7 +49,7 @@ export const STEPS: Step[] = [
     n: 1,
     title: 'What this is',
     words:
-      'Your students live through 10 years of money in one term. They save, invest and make choices, and see what each one leads to.',
+      'A money simulation that rewards patience, not lucky stock picks. Your students live through 10 years of money in one term. They save, invest and make choices, and see what each one leads to.',
     tag: "Career Education and Financial Literacy · Linked to Alberta's draft grades 7–9 curriculum (piloting 2026/27)",
     at: '/',
     anchor: 'welcome',

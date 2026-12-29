@@ -7,7 +7,7 @@ Linked to Alberta's draft grades 7–9 curriculum (piloting 2026/27).
 
 ## Step 1 of 11: What this is
 
-Your students live through 10 years of money in one term. They save, invest and make choices, and see what each one leads to.
+A money simulation that rewards patience, not lucky stock picks. Your students live through 10 years of money in one term. They save, invest and make choices, and see what each one leads to.
 
 **Curriculum tag:** Career Education and Financial Literacy · Linked to Alberta's draft grades 7–9 curriculum (piloting 2026/27)
 

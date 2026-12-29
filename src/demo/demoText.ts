@@ -10,6 +10,7 @@ export const DEMO_TEXT = {
   name: 'Big Bucks Classroom',
   welcomeTo: 'Welcome to',
   welcomeTitle: 'Welcome to Big Bucks Classroom',
+  opening: 'A money simulation that rewards patience, not lucky stock picks.',
   welcomeBody:
     'This is an early demo of Big Bucks Classroom. The class, students and prices are all made up. Prices are illustrative, inspired by real market history but not actual market data. Nothing here is financial advice. The finished version will let students make their own choices and teachers run their own classes.',
 
@@ -53,7 +54,7 @@ export const DEMO_TEXT = {
   pickHeading: 'Choose a plan',
   pickNote: 'Every plan starts with $1,000.',
   pickLater:
-    'In this demo you choose a ready-made plan. In the full version, students choose any split they like.',
+    'In this demo you pick one of three ready-made plans. In the full version, students build their own mix and can move money whenever they choose.',
 
   yourMoney: (plan: string) => `Your money, ${plan} plan`,
   changePlan: 'Start over with a different plan',

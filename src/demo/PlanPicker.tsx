@@ -61,7 +61,7 @@ export default function PlanPicker() {
             </li>
           ))}
         </ul>
-        <p className="welcome__note">{DEMO_TEXT.pickLater}</p>
+        <p className="muted card__small">{DEMO_TEXT.pickLater}</p>
         <div className="welcome__go">
           <Link className="go go--soft" to={withSettings('/quiz', settings)}>
             {quiz ? DEMO_TEXT.changeAnswers : DEMO_TEXT.takeQuiz}

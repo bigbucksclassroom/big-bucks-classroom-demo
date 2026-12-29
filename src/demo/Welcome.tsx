@@ -14,6 +14,7 @@ export default function Welcome() {
         <h1 id="h-welcome" className="welcome__title">
           {DEMO_TEXT.welcomeTo} <Logo className="welcome__logo" />
         </h1>
+        <p className="welcome__opening">{DEMO_TEXT.opening}</p>
         <p className="welcome__body">{DEMO_TEXT.welcomeBody}</p>
         <div className="welcome__go">
           <Link className="go" to={tourAt('1')}>

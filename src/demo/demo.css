@@ -150,6 +150,10 @@
   font-weight: 700;
   font-size: min(1.3rem, 9vw);
 }
+.welcome__opening {
+  font-weight: 600;
+  font-size: 1.25rem;
+}
 .welcome__body {
   font-size: 1.1rem;
 }
