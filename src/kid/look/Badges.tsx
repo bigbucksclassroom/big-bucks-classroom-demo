@@ -9,7 +9,7 @@ import { Explain } from '../../components/Glossary';
 import { BadgeIcon } from '../../components/Icon';
 import { demoRead } from '../../demo/demoData';
 import { kidPath } from '../../demo/plans';
-import { badgeWords } from '../dataWords';
+import { BADGE_ORDER, badgeWords } from '../dataWords';
 import { useKidView } from '../kidView';
 import { earnedOn, TEXT, type Badges as BadgeData } from './lookText';
 import '../home/Home.css';
@@ -35,7 +35,9 @@ export default function Badges() {
   if (!data) return <div className="look" aria-busy="true" aria-label="Loading your badges" />;
 
   const have = new Set(data.earned.map((b) => b.badge));
-  const todo = data.kinds.filter((k) => !have.has(k.key));
+  const inOrder = (a: string, b: string) => BADGE_ORDER.indexOf(a) - BADGE_ORDER.indexOf(b);
+  const earned = [...data.earned].sort((a, b) => inOrder(a.badge, b.badge));
+  const todo = data.kinds.filter((k) => !have.has(k.key)).sort((a, b) => inOrder(a.key, b.key));
   const animal = settings.animal ? plan.animal : null;
 
   return (
@@ -51,7 +53,7 @@ export default function Badges() {
           <p className="muted">{TEXT.noneYet}</p>
         ) : (
           <ul className="badges">
-            {data.earned.map((b) => (
+            {earned.map((b) => (
               <li key={b.badge} className="badge">
                 <span className="badge__icon">
                   <BadgeIcon badge={b.badge} />

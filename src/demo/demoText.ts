@@ -144,6 +144,7 @@ export const DEMO_TEXT = {
   unitDraft: "Linked to Alberta's draft grades 7–9 curriculum (piloting 2026/27).",
   teacherBack: 'Student screens',
   glance: 'Class at a glance',
+  badgeKey: 'What the badges mean',
   moments: 'Lesson moments',
   momentsNote: 'Jump to a moment, then talk it over.',
   switches: 'Switches',

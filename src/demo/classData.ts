@@ -1,7 +1,7 @@
 // The whole class's figures, as the screens ask for them. Every amount, average, share and point
 // was worked out by the private engine's export step: this only looks up the day.
 
-import { badgeWords } from '../kid/dataWords';
+import { BADGE_ORDER, badgeWords } from '../kid/dataWords';
 import { END_DATE, FIRST_DATE } from '../lib/classTime';
 import { PLANS, SELL_DAY, type Plan } from './plans';
 import { numberOf } from './rebuild';
@@ -142,6 +142,12 @@ const DROPS = [
   { key: 'year8_slide', name: 'the Year 8 slide' },
 ] as const;
 
+/** The badges somebody in the class earns, in the order they always show in. */
+export const classBadges = (summary: SummaryFile) =>
+  BADGE_ORDER.filter((key) =>
+    summary.students.some((s) => s.badges.some((b) => b.badge === key)),
+  ).map((key) => ({ key, ...badgeWords(key) }));
+
 export function classRows(days: DaysFile, summary: SummaryFile, day: number): ClassRow[] {
   const i = days.days.indexOf(day);
   if (i < 0) throw new Error(`No class figures on day ${day}`);
@@ -155,6 +161,7 @@ export function classRows(days: DaysFile, summary: SummaryFile, day: number): Cl
       mix: s.mix[i],
       badges: more.badges
         .filter((b) => b.on <= day)
+        .sort((a, b) => BADGE_ORDER.indexOf(a.badge) - BADGE_ORDER.indexOf(b.badge))
         .map((b) => ({ key: b.badge, name: badgeWords(b.badge).name })),
       sold: DROPS.flatMap((d) => {
         const e = more.events.find((x) => x.event === 'sold' && x.during === d.key);

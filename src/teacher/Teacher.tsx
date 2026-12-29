@@ -5,7 +5,7 @@
 import { useEffect, useLayoutEffect, useState, type MouseEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { BadgeIcon } from '../components/Icon';
-import { classRows, spotlight, type ClassRow } from '../demo/classData';
+import { classBadges, classRows, spotlight, type ClassRow } from '../demo/classData';
 import { openClass, type ClassView } from '../demo/demoData';
 import { DEMO_TEXT } from '../demo/demoText';
 import {
@@ -163,6 +163,17 @@ export default function Teacher() {
               <RosterRow key={r.id} r={r} />
             ))}
           </ul>
+          <h3 className="key__title">{DEMO_TEXT.badgeKey}</h3>
+          <ul className="key">
+            {classBadges(summary).map((b) => (
+              <li key={b.key}>
+                <BadgeIcon badge={b.key} />
+                <span>
+                  <strong>{b.name}:</strong> {b.about}
+                </span>
+              </li>
+            ))}
+          </ul>
         </section>
         <section className="card" aria-labelledby="h-moments" data-tour="teacher-moments">
           <h2 id="h-moments" className="card__title">
@@ -275,14 +286,11 @@ function RosterRow({ r }: { r: ClassRow }) {
       </div>
       <div className="roster__more">
         {r.badges.length > 0 && (
-          <span
-            role="img"
-            className="roster__badges"
-            aria-label={`Badges: ${r.badges.map((b) => b.name).join(', ')}`}
-            title={r.badges.map((b) => b.name).join(', ')}
-          >
+          <span className="roster__badges">
             {r.badges.map((b) => (
-              <BadgeIcon key={b.key} badge={b.key} />
+              <span key={b.key} role="img" aria-label={`Badge: ${b.name}`} title={b.name}>
+                <BadgeIcon badge={b.key} />
+              </span>
             ))}
           </span>
         )}

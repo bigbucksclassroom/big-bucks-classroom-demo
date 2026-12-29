@@ -7,6 +7,7 @@ import { dropWords } from '../kid/class/ClassCards';
 import { standing } from '../kid/class/PatienceBoard';
 import {
   bothPaths,
+  classBadges,
   classHome,
   classRows,
   LAST,
@@ -165,6 +166,23 @@ describe('the teacher’s class list', () => {
         .flatMap((r) => r.badges)
         .every((b) => b.name && b.key),
     ).toBe(true);
+  });
+  it('shows badges in one order for everybody, and says what each one means', () => {
+    const key = classBadges(summary);
+    expect(key.map((b) => b.name)).toEqual([
+      'First GIC',
+      'Kept to maturity',
+      'Steady in a drop',
+      'GIC ladder',
+      'First dollar of interest',
+    ]);
+    for (const b of key) expect(b.about).toMatch(/\.$/);
+    const order = key.map((b) => b.key);
+    for (const day of [400, 1908, LAST])
+      for (const { badges } of on(day))
+        expect(badges.map((b) => b.key)).toEqual(
+          order.filter((k) => badges.some((b) => b.key === k)),
+        );
   });
   it('says who sold, and only once they have', () => {
     const sold = (day: number) => on(day).filter((r) => r.sold.length).length;

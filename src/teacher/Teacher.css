@@ -77,7 +77,31 @@
   display: none;
 }
 .roster__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
   font-size: 1.1rem;
+}
+.key__title {
+  margin: 0;
+  font-size: 1rem;
+}
+.key {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 0.4rem 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  line-height: 1.45;
+}
+.key li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+.key li > span {
+  min-width: 0;
 }
 .roster__sold {
   padding: 0 0.6rem;

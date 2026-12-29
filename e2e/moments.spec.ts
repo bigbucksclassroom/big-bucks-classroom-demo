@@ -152,6 +152,9 @@ test('the teacher view: the class clock, the list, the moments and the switch', 
   await page.getByRole('link', { name: DEMO_TEXT.teacherView }).click();
   await expect(page.getByText(DEMO_TEXT.teacherSample)).toBeVisible();
   await expect(page.locator('.roster__row')).toHaveCount(25);
+  // The key names every badge, and each icon says its own.
+  await expect(page.locator('.key li')).toHaveCount(5);
+  await expect(page.getByRole('img', { name: 'Badge: First GIC', exact: true })).not.toHaveCount(0);
   await expect(page.locator('.teacher__spot')).toHaveText('Everyone starts with $1,000.');
   await press(page, '+1 month');
   await expect(time(page)).toContainText('Year 1 · Month 2');

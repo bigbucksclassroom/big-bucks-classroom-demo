@@ -31,37 +31,54 @@ const GLOSSARY: Record<string, string> = {
 };
 export const glossaryWords = (term: string, text: string) => GLOSSARY[term] ?? text;
 
-/** The badges, by key. */
-const BADGES: Record<string, { name: string; earned: string; todo: string }> = {
-  first_gic: { name: 'First GIC', earned: 'You bought your first GIC.', todo: 'Buy a GIC.' },
+/** The badges, by key, in the order they show. */
+const BADGES: Record<string, { name: string; earned: string; todo: string; about: string }> = {
+  first_gic: {
+    name: 'First GIC',
+    earned: 'You bought your first GIC.',
+    todo: 'Buy a GIC.',
+    about: 'Bought a GIC.',
+  },
   gic_to_end: {
     name: 'Kept to maturity',
     earned: 'You kept a GIC until it matured and earned all its interest.',
     todo: 'Keep a GIC until it matures.',
+    about: 'Kept a GIC until it matured.',
   },
   drop_held: {
     name: 'Steady in a drop',
     earned: 'A fund fell more than 10%, and you kept it.',
     todo: 'Keep a fund for 30 days after a big drop.',
+    about: 'Kept a fund for 30 days after it fell more than 10%.',
   },
   gic_ladder: {
     name: 'GIC ladder',
     earned: 'You had 3 GICs maturing on different days.',
     todo: 'Have 3 GICs of $10 or more that mature on different days.',
+    about: 'Had 3 GICs maturing on different days.',
   },
   first_dollar: {
     name: 'First dollar of interest',
     earned: 'You earned your first $1.00 of interest.',
     todo: 'Earn $1.00 of interest.',
+    about: 'Earned $1.00 of interest.',
   },
   goal_reached: {
     name: 'Goal reached',
     earned: 'You saved enough to reach your goal.',
     todo: 'Save enough to reach your goal.',
+    about: 'Saved enough to reach a goal.',
   },
 };
+/** The order badges always show in, wherever several sit together. */
+export const BADGE_ORDER = Object.keys(BADGES);
 export const badgeWords = (key: string) =>
-  BADGES[key] ?? { name: 'A badge', earned: 'You earned this badge.', todo: 'Not earned yet.' };
+  BADGES[key] ?? {
+    name: 'A badge',
+    earned: 'You earned this badge.',
+    todo: 'Not earned yet.',
+    about: '',
+  };
 
 /** The notices on Home: what the data says, and what a student reads. */
 const NOTICES: [title: RegExp, newTitle: string, body?: string][] = [
