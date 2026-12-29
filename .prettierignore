@@ -11,6 +11,7 @@ engine
 public/demo-data/market.json
 public/demo-data/prices.json
 public/demo-data/class-*.json
+public/demo-data/first-interest.json
 public/demo-data/students
 # A design-tool file, kept as it came.
 docs/mockups

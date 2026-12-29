@@ -11,6 +11,12 @@ The figures come from a money engine run privately for a class of 25 over ten ma
 files are generated: don't edit them by hand. `src/demo/rebuild.ts` turns them back into the
 answers the screens ask for, and `src/demo/demoFiles.test.ts` checks them.
 
+Every student is grouped with the ready-made plan their own mix is closest to: under $350 of the first
+$1,000 in funds is Saver, up to $725 is Balanced, and more is All in funds. The middle of a group with an
+even number of students is the lower of its two middle students, so it's always somebody in the class.
+`year_one` is a total in Year 1, Month 1 money: past years' inflation compounds, and the year under way
+counts by the share of its days gone by.
+
 Days are numbers: day 1 is the class's first day, and day 3654 the last.
 
 | File                         | What it holds                                                       |
@@ -27,5 +33,8 @@ Days are numbers: day 1 is the class's first day, and day 3654 the last.
 | `class-days.json`            | Every student's total and mix, for the teacher view                 |
 | `class-summary.json`         | All 25 students at each month's end: badges, sales and points       |
 | `class-board.json`           | The patience board, month by month                                  |
-| `class-results.json`         | For the reveal only: the top 5 by money, and the replay's totals    |
+| `class-patience.json`        | The six students' own points, and what earned them                  |
+| `class-graph.json`           | The class graph: the band, each plan's middle student, a dot each   |
+| `first-interest.json`        | The six students' first interest, worked out line by line           |
+| `class-results.json`         | For the reveal only: top 5, the replay, and each plan's two paths   |
 | `reveal.json`                | The real years, loaded only by the reveal screen                    |

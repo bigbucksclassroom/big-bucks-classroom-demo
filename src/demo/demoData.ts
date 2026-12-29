@@ -23,7 +23,7 @@ import {
   type SummaryFile,
 } from './classData';
 import { buyBackDay, findMoments, type Moment } from './moments';
-import { PLANS, studentFor, type Choice, type Place } from './plans';
+import { PLANS, studentFor, type Choice, type Place, type PlanId } from './plans';
 import {
   bigMarketDays,
   BUILT_READS,
@@ -282,4 +282,6 @@ export interface ClassResult {
 export interface Results {
   top: ClassResult[];
   slow: ClassResult;
+  /** Each plan's final total if it held through the Year 6 drop, and if it sold. */
+  strategies: { plan: PlanId; held: number; sold: number }[];
 }

@@ -13,7 +13,8 @@ export interface HomeFile {
   days: number[];
   count: number;
   average: { total: number[]; mix: Mix[] };
-  students: Record<string, { total: number[]; mix: Mix[] }>;
+  /** `year_one` is what each total buys, in Year 1, Month 1 money. */
+  students: Record<string, { total: number[]; year_one: number[]; mix: Mix[] }>;
   /** Who sold in the Year 6 drop, and whether it was everything. */
   sold: { id: string; on: number; all: boolean }[];
 }
@@ -122,6 +123,8 @@ export interface SummaryFile {
     badges: { badge: string; on: number }[];
     events: DropEvent[];
     points: number[];
+    /** Their place by points: a tie shares one. */
+    place: number[];
   }[];
 }
 export interface ClassRow {
