@@ -3,6 +3,7 @@
 
 import { BADGE_ORDER, badgeWords } from '../kid/dataWords';
 import { END_DATE, FIRST_DATE } from '../lib/classTime';
+import type { Moment, MomentId } from './moments';
 import { PLANS, SELL_DAY, type Plan } from './plans';
 import { numberOf } from './rebuild';
 
@@ -166,6 +167,9 @@ const DROPS = [
   { key: 'year6_drop', name: 'the Year 6 drop' },
   { key: 'year8_slide', name: 'the Year 8 slide' },
 ] as const;
+/** A drop has its name once the clock reaches its moment; until then, only what can be seen. */
+const nameIt = (key: MomentId, day: number, moments: Moment[]) =>
+  moments.some((m) => m.id === key && m.day <= day);
 
 /** The badges somebody in the class earns, in the order they always show in. */
 export const classBadges = (summary: SummaryFile) =>
@@ -173,7 +177,12 @@ export const classBadges = (summary: SummaryFile) =>
     summary.students.some((s) => s.badges.some((b) => b.badge === key)),
   ).map((key) => ({ key, ...badgeWords(key) }));
 
-export function classRows(days: DaysFile, summary: SummaryFile, day: number): ClassRow[] {
+export function classRows(
+  days: DaysFile,
+  summary: SummaryFile,
+  day: number,
+  moments: Moment[],
+): ClassRow[] {
   const i = days.days.indexOf(day);
   if (i < 0) throw new Error(`No class figures on day ${day}`);
   return days.students.map((s) => {
@@ -191,7 +200,8 @@ export function classRows(days: DaysFile, summary: SummaryFile, day: number): Cl
       sold: DROPS.flatMap((d) => {
         const e = more.events.find((x) => x.event === 'sold' && x.during === d.key);
         if (e?.event !== 'sold' || e.on > day) return [];
-        return [e.all ? `Sold everything in ${d.name}` : `Sold some in ${d.name}`];
+        const when = nameIt(d.key, day, moments) ? `in ${d.name}` : 'as prices fell';
+        return [`Sold ${e.all ? 'everything' : 'some'} ${when}`];
       }),
     };
   });
@@ -199,7 +209,12 @@ export function classRows(days: DaysFile, summary: SummaryFile, day: number): Cl
 
 const students = (n: number) => (n === 1 ? '1 student' : `${n} students`);
 /** One line about the class right now. */
-export function spotlight(summary: SummaryFile, rows: ClassRow[], day: number): string {
+export function spotlight(
+  summary: SummaryFile,
+  rows: ClassRow[],
+  day: number,
+  moments: Moment[],
+): string {
   const latest = [...DROPS].reverse().find((d) => day >= summary.periods[d.key][0]);
   if (!latest) {
     const all = rows.filter((r) => r.mix.every((p) => p > 0)).length;
@@ -213,6 +228,8 @@ export function spotlight(summary: SummaryFile, rows: ClassRow[], day: number): 
   const sold = summary.students.filter((s) =>
     s.events.some((e) => e.event === 'sold' && e.during === latest.key && e.on <= day),
   ).length;
-  if (sold === 0) return `Funds are falling in ${latest.name}. Nobody has sold so far.`;
-  return `${students(sold)} sold during ${latest.name}. ${rows.length - sold} held on.`;
+  const named = nameIt(latest.key, day, moments);
+  if (sold === 0)
+    return `Funds are falling${named ? ` in ${latest.name}` : ''}. Nobody has sold so far.`;
+  return `${students(sold)} sold ${named ? `during ${latest.name}` : 'as prices fell'}. ${rows.length - sold} held on.`;
 }

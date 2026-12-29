@@ -2,7 +2,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { linesWithNames, NAMES_FILES, parseNames } from '../../scripts/ci/check-names';
-import { market, readData } from '../test/data';
+import { history, market, prices, readData } from '../test/data';
 import { dropWords } from '../kid/class/ClassCards';
 import {
   bothPaths,
@@ -19,6 +19,7 @@ import {
   type HomeFile,
   type SummaryFile,
 } from './classData';
+import { findMoments } from './moments';
 import { PLANS, SELL_DAY } from './plans';
 import type { ClassResult, Results } from './demoData';
 import { dateOf, type SeriesFile } from './rebuild';
@@ -27,6 +28,11 @@ const home = readData<HomeFile>('class-home.json');
 const list = readData<DaysFile>('class-days.json');
 const summary = readData<SummaryFile>('class-summary.json');
 const days = market().days;
+const moments = findMoments({
+  market: market(),
+  prices: prices(),
+  history: history(PLANS[1].hold),
+});
 const balance = (id: string, day: number) => {
   const s = readData<SeriesFile>(`students/${id}/series.json`);
   const funds = Object.values(s.funds).reduce((n, f) => n + (f[day - 1] ?? 0), 0);
@@ -166,7 +172,7 @@ describe('patience points', () => {
 });
 
 describe('the teacher’s class list', () => {
-  const on = (day: number) => classRows(list, summary, day);
+  const on = (day: number) => classRows(list, summary, day, moments);
   it('has every student, with totals that match their own files', () => {
     for (const p of PLANS)
       expect(on(LAST).find((r) => r.id === p.hold)!.total).toBe(balance(p.hold, LAST));
@@ -201,9 +207,13 @@ describe('the teacher’s class list', () => {
     expect(on(1908).find((r) => r.id === 's19')!.sold).toEqual(['Sold some in the Year 6 drop']);
   });
   it('has a line about the class on any day', () => {
-    const line = (day: number) => spotlight(summary, on(day), day);
+    const line = (day: number) => spotlight(summary, on(day), day, moments);
     expect(line(1)).toBe('Everyone starts with $1,000.');
     expect(line(400)).toMatch(/^\d+ of 25 have money in savings, GICs and funds\.$/);
+    // A drop has no name until the clock reaches its moment.
+    expect(line(1877)).toBe('Funds are falling. Nobody has sold so far.');
+    expect(line(2899)).toBe('3 students sold as prices fell. 22 held on.');
+    expect(on(2899).flatMap((r) => r.sold)).toContain('Sold some as prices fell');
     expect(line(1878)).toBe('Funds are falling in the Year 6 drop. Nobody has sold so far.');
     expect(line(1908)).toBe('4 students sold during the Year 6 drop. 21 held on.');
     expect(line(LAST)).toBe('3 students sold during the Year 8 slide. 22 held on.');
@@ -213,7 +223,7 @@ describe('the teacher’s class list', () => {
 describe('the results for the reveal', () => {
   const results = readData<Results>('class-results.json');
   const all = [...results.top, results.slow];
-  const end = classRows(list, summary, LAST);
+  const end = classRows(list, summary, LAST, moments);
   it('lists the real top 5 by money, in order, with the class’s own totals', () => {
     const byMoney = [...end].sort((a, b) => b.total - a.total).slice(0, 5);
     expect(results.top.map(({ id, nickname, total }) => ({ id, nickname, total }))).toEqual(

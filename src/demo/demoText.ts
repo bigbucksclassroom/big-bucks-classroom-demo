@@ -70,7 +70,9 @@ export const DEMO_TEXT = {
     "In this demo, each screen has its own clock. In the full version, your teacher's clock moves the whole class.",
   teacherClock:
     'In this demo, each screen has its own clock. In the full version, this one moves the whole class.',
-  nextUp: (label: string) => `Next: ${label}`,
+  /** Never what it is: that would give it away. */
+  nextUp: 'Next big moment',
+  comingUp: 'Coming up',
   timeline: 'Timeline: jump to a moment',
   go: 'Go',
   next: 'Next',
@@ -121,6 +123,8 @@ export const DEMO_TEXT = {
 
   patienceTitle: 'Your patience score',
   patienceNone: 'No points yet.',
+  /** After holding: the engine counts the drop once it's over (Year 6, Month 8). */
+  patienceLater: 'Points for holding arrive when the drop is over.',
   patienceFor: {
     drops: 'Held through big drops',
     years: 'Full years without selling funds',
@@ -209,14 +213,16 @@ export const DEMO_TEXT = {
   glance: 'Class at a glance',
   badgeKey: 'What the badges mean',
   moments: 'Lesson moments',
-  momentsNote: 'Jump to a moment, then talk it over.',
+  momentsNote:
+    'Jump to a moment, then talk it over. Its name and questions show once the clock gets there, so nothing is given away. The unit plan has them all.',
+  goToMoment: 'go to this moment',
   switches: 'Switches',
   tipsSwitch: 'Tips for students',
   tipsNote: 'Short "Did you know?" tips on the student screens, at most one for each clock step.',
   tipsSeen: 'Tips your class has seen so far',
   tipsOff: 'Tips are off, so students see none of these.',
   tipsGic: 'Only for students with GICs.',
-  moneyNote: 'The top 5 by money shows only at the reveal, after End of Year 10.',
+  moneyNote: 'The top 5 by money shows only at the reveal, after the ten years are over.',
 
   /** Shown where a copied screen would save something (the demo saves nothing). */
   notSaved: 'This is a demo, so nothing is saved.',

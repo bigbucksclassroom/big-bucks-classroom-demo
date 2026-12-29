@@ -29,7 +29,7 @@ async function quizToDrop(page: Page) {
   await expect(time(page)).toContainText('day 21');
   await expect(card(page, 'drop-choice')).toContainText(DEMO_TEXT.dropBody);
   await expect(card(page, 'drop-choice')).toContainText("You said you'd wait. What will you do?");
-  for (const name of ['Play', DEMO_TEXT.watchDaily, '+1 month', '+1 year', /^Next: Hold or sell/])
+  for (const name of ['Play', DEMO_TEXT.watchDaily, '+1 month', '+1 year', DEMO_TEXT.nextUp])
     await expect(page.getByRole('button', { name })).toBeDisabled();
 }
 
@@ -39,7 +39,7 @@ test('quiz, plan, the drop, then hold', async ({ page }) => {
   await expect(page).toHaveURL(/choice=hold/);
   await expect(page.getByText(DEMO_TEXT.held)).toBeVisible();
   await expect(page.getByText('Why did you sell?')).toHaveCount(0);
-  await press(page, 'Next: The bottom of the Year 6 drop');
+  await press(page, DEMO_TEXT.nextUp);
   await expect(card(page, 'you-vs-class')).toContainText(
     'You held. 4 of your 24 classmates sold in the Year 6 drop.',
   );
@@ -59,7 +59,7 @@ test('quiz, plan, the drop, then sell', async ({ page }) => {
   await expect(page.getByText(/In this demo, nothing is saved/)).toBeVisible();
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(page.getByText(DEMO_TEXT.notSaved)).toBeVisible();
-  await press(page, 'Next: The bottom of the Year 6 drop');
+  await press(page, DEMO_TEXT.nextUp);
   await expect(card(page, 'you-vs-class')).toContainText(
     'You sold. So did 3 of your 24 classmates.',
   );
@@ -166,13 +166,21 @@ test('the teacher view: the class clock, the list, the moments and the ranking',
   await expect(page.locator('.teacher__spot')).toHaveText('Everyone starts with $1,000.');
   await press(page, '+1 month');
   await expect(time(page)).toContainText('Year 1 · Month 2');
-  await page.getByRole('button', { name: 'go to The bottom of the Year 6 drop' }).click();
+  // What's still to come has a date, and no name or questions yet.
+  const lesson = (n: number) => page.locator('.lesson').nth(n);
+  await expect(lesson(6).locator('h3')).toHaveText(DEMO_TEXT.comingUp);
+  await expect(page.locator('.lesson__asks')).toHaveCount(2);
+  await lesson(6).getByRole('button').click();
   await expect(time(page)).toContainText('Year 6 · Month 3');
   await expect(page.locator('.teacher__spot')).toHaveText(
     '4 students sold during the Year 6 drop. 21 held on.',
   );
-  await expect(page.locator('.lesson--now')).toContainText('Could anyone know this was the lowest');
+  await expect(page.locator('.lesson--now')).toContainText(
+    'Could anyone know what prices would do next?',
+  );
+  await expect(lesson(6).locator('h3')).toHaveText('Hold or sell?');
   await expect(page.locator('.lesson')).toHaveCount(9);
+  await expect(page.locator('.lesson__asks')).toHaveCount(7);
   for (const n of await page.locator('.lesson__asks').all()) {
     const asks = await n.locator('li').count();
     expect(asks === 2 || asks === 3).toBe(true);
@@ -207,13 +215,38 @@ test('patience: students see their own score and what earned it, and no ranking'
   );
 });
 
+test('patience: after holding, a line says when those points arrive, until they do', async ({
+  page,
+}) => {
+  const line = card(page, 'patience').getByText(DEMO_TEXT.patienceLater);
+  await page.goto('./kid?plan=balanced&day=1907');
+  await expect(card(page, 'patience')).toBeVisible();
+  await expect(line).toHaveCount(0);
+  await page.getByRole('button', { name: DEMO_TEXT.hold, exact: true }).click();
+  await expect(line).toBeVisible();
+  for (const plan of ['saver', 'balanced', 'funds']) {
+    for (const day of [2003, 2066]) {
+      await page.goto(`./kid?plan=${plan}&day=${day}&choice=hold`);
+      await expect(line).toBeVisible();
+      await expect(card(page, 'patience')).not.toContainText(DEMO_TEXT.patienceFor.drops);
+    }
+    await page.goto(`./kid?plan=${plan}&day=2073&choice=hold`);
+    await expect(card(page, 'patience')).toContainText(DEMO_TEXT.patienceFor.drops);
+    await expect(line).toHaveCount(0);
+    // Whoever sold has none on the way.
+    await page.goto(`./kid?plan=${plan}&day=2003&choice=sell`);
+    await expect(card(page, 'patience')).toContainText('points');
+    await expect(line).toHaveCount(0);
+  }
+});
+
 test('to the teacher view and back keeps the plan, and can’t skip the drop’s choice', async ({
   page,
 }) => {
   await page.goto('./kid?plan=saver&day=400&quiz=000');
   await page.getByRole('link', { name: DEMO_TEXT.teacherView }).click();
   await expect(time(page)).toContainText('Year 2 · Month 2');
-  await page.getByRole('button', { name: 'go to The Year 8 slide' }).click();
+  await page.locator('.lesson').nth(7).getByRole('button').click();
   await page.getByRole('link', { name: DEMO_TEXT.teacherBack }).click();
   await expect(page).toHaveURL(/\/kid\?plan=saver&day=1907&quiz=000$/);
   await expect(card(page, 'drop-choice')).toBeVisible();
@@ -244,7 +277,7 @@ test('check the math: the first interest with the student’s own numbers', asyn
   await expect(page.getByRole('heading', { name: /Total worth/ })).toBeVisible();
   const math = card(page, 'check-math');
   await expect(math).toHaveCount(0);
-  await press(page, 'Next: First interest');
+  await press(page, DEMO_TEXT.nextUp);
   await expect(math).toContainText(
     'balance × yearly rate ÷ 365 (366 in a leap year) = interest for one day',
   );
@@ -257,7 +290,7 @@ test('check the math: the first interest with the student’s own numbers', asyn
   await expect(page.locator('.activity__row', { hasText: 'Interest' }).first()).toContainText(
     '$0.10',
   );
-  await press(page, 'Next: First dividend');
+  await press(page, DEMO_TEXT.nextUp);
   await expect(math).toHaveCount(0);
 });
 
@@ -270,12 +303,12 @@ test('the class graph: it grows with the clock, and says who a line is', async (
   await expect(graph).not.toContainText('Held through the drop');
   await expect(graph.locator('.cg__marker')).toHaveCount(0);
   await expect(card(page, 'class-finish')).toHaveCount(0);
-  await press(page, 'Next: The bottom of the Year 6 drop');
+  await press(page, DEMO_TEXT.nextUp);
   await expect(graph.locator('dl')).toContainText('Held through the drop21 of 25');
   await expect(graph.locator('.cg__marker')).toHaveCount(1);
   await expect(graph).toContainText('Year 6, Month 3');
   await expect(graph).not.toContainText('Rates rise, prices jump');
-  for (let i = 0; i < 2; i++) await press(page, 'Next: ');
+  for (let i = 0; i < 2; i++) await press(page, DEMO_TEXT.nextUp);
   await expect(time(page)).toHaveText('End of Year 10');
   await expect(graph.locator('dl')).toContainText('$1,978.53');
   await expect(graph.locator('dl')).toContainText('$1,179.71 – $4,379.26');

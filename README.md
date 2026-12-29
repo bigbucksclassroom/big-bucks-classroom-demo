@@ -42,7 +42,7 @@ all made up. Prices are illustrative, not actual market data. Nothing here is fi
 - The logo is drawn in `src/components/Logo.tsx` (its shapes are in `logoPaths.ts`), so it needs no font.
   The app and browser-tab icons are in `public/icons/`, and the design notes, with the sponsor version
   for later, in `docs/logo-and-tips-for-6.1.md`.
-- What the Next button says, the timeline's dots and the day-by-day stretch are in
+- The names of the timeline's dots ("Coming up" until the clock gets there: no spoilers) and the day-by-day stretch are in
   `src/demo/lessonMap.ts`. The printable unit plan's own words are in `src/teacher/unitPlanText.ts`.
 - Students see "Year 3, Month 4, day 12", never a date. All of that is in `src/lib/classTime.ts`,
   and tests fail if a month's name or a calendar year shows anywhere.

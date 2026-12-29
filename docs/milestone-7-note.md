@@ -27,3 +27,13 @@ Good to know:
 - The rate card compares the rates before and after the clock's last move, and stays until the clock
   moves again or the student presses Got it.
 - "Before you go" is remembered in the browser (`localStorage`) and nowhere else.
+
+## 7.1: no spoilers, and small fixes
+
+- Students, and anything projected, only see what has already happened. Until the clock reaches a moment,
+  the timeline and the teacher view call it "Coming up", without its questions, and Next says "Next big
+  moment". The moment itself is "Hold or sell?"; only the unit plan calls it the bottom of the drop.
+  `nameOn` in `src/demo/lessonMap.ts` decides, and `e2e/spoilers.spec.ts` reads every screen to check.
+- The tour's bubble stays at the bottom of the screen, with Skip, Back and Next in one place on every step.
+- Points for holding are counted when the drop is over (the end of Year 6, Month 8). Until then a line
+  under the score says so.

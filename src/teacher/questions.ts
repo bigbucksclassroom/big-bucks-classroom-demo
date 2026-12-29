@@ -1,4 +1,5 @@
-// Discussion questions for each teaching moment (src/demo/moments.ts).
+// Discussion questions for each teaching moment (src/demo/moments.ts). The teacher view, which a class
+// can see, shows a moment's once the clock is there: none may say what comes after it.
 
 import type { MomentId } from '../demo/moments';
 
@@ -30,7 +31,7 @@ export const QUESTIONS: Record<MomentId, string[]> = {
     'How is a drop in price different from losing the money for good?',
   ],
   year6_bottom: [
-    'Could anyone know this was the lowest day?',
+    'Could anyone know what prices would do next?',
     'In this sample class, four students sold. What might they have been thinking?',
     'If you sold, how would you decide when to buy back?',
   ],

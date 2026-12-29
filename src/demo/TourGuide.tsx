@@ -1,5 +1,6 @@
 // The walkthrough on screen: everything but one part of the page is dimmed, with a speech bubble
-// beside it. The page underneath can be scrolled but not pressed (App.tsx makes it inert), so the
+// at the bottom of the screen. It stays there on every step, and so do its buttons: Next is never
+// where Skip just was. The page underneath can be scrolled but not pressed (App.tsx makes it inert), so the
 // keyboard stays in the bubble; a step marked `live` is the exception. The words and the steps are in tour.ts.
 
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
@@ -18,14 +19,6 @@ interface Box {
   width: number;
   height: number;
 }
-interface Layout {
-  /** The part being shown, cut to the screen; null while its screen loads. */
-  hole: Box | null;
-  /** The bubble's top and left. */
-  top: number;
-  left: number;
-}
-
 /** Sticky bars at the top that would cover the part being shown. */
 function coveredAbove(anchor: Element): number {
   return Math.max(
@@ -36,36 +29,15 @@ function coveredAbove(anchor: Element): number {
   );
 }
 
-function measure(anchor: Element | null, bubble: HTMLElement): Layout {
-  const vw = document.documentElement.clientWidth;
-  const vh = window.innerHeight;
-  const { width: w, height: h } = bubble.getBoundingClientRect();
-  if (!anchor) return { hole: null, top: (vh - h) / 2, left: (vw - w) / 2 };
+/** The part being shown, cut to the screen; null while its screen loads. */
+function measure(anchor: Element | null): Box | null {
+  if (!anchor) return null;
   const r = anchor.getBoundingClientRect();
   const top = Math.max(r.top - 6, 4);
-  const bottom = Math.min(r.bottom + 6, vh - 4);
+  const bottom = Math.min(r.bottom + 6, window.innerHeight - 4);
   const left = Math.max(r.left - 6, 4);
-  const right = Math.min(r.right + 6, vw - 4);
-  const hole = bottom - top > 8 ? { top, left, width: right - left, height: bottom - top } : null;
-  const below = bottom + GAP + h <= vh - 4;
-  const above = top - GAP - h >= 4;
-  // Beside it, on a wide screen, when it's too tall for that.
-  const side =
-    !below &&
-    !above &&
-    (vw - right >= w + 2 * GAP ? right + GAP : left >= w + 2 * GAP ? left - GAP - w : null);
-  if (typeof side === 'number')
-    return { hole, top: Math.max(4, Math.min(top + 48, vh - h - 8)), left: side };
-  // Below it if there's room, or above, or else over the end of it: its top stays in view.
-  const y = below
-    ? bottom + GAP
-    : above
-      ? top - GAP - h
-      : top > vh - bottom && top > vh / 2
-        ? 8
-        : vh - h - 8;
-  const middle = (left + right) / 2 - w / 2;
-  return { hole, top: Math.max(y, 4), left: Math.min(Math.max(middle, 8), vw - w - 8) };
+  const right = Math.min(r.right + 6, document.documentElement.clientWidth - 4);
+  return bottom - top > 8 ? { top, left, width: right - left, height: bottom - top } : null;
 }
 
 export function TourGuide() {
@@ -77,7 +49,7 @@ export function TourGuide() {
   const done = id === DONE;
   const bubble = useRef<HTMLDivElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
-  const [layout, setLayout] = useState<Layout | null>(null);
+  const [hole, setHole] = useState<Box | null>(null);
   const anchorName = step?.anchor;
 
   // Follows the part being shown as its screen loads, moves or is scrolled.
@@ -89,28 +61,26 @@ export function TourGuide() {
     let wide = window.innerWidth;
     const look = () => {
       const anchor = anchorName ? document.querySelector(`[data-tour="${anchorName}"]`) : null;
-      if (bubble.current) {
-        if (anchor) {
-          // Where it is in the page. When that changes (or at first), bring it into view.
-          // So does turning a phone sideways.
-          if (window.innerWidth !== wide) {
-            wide = window.innerWidth;
-            at = null;
-          }
-          const y = Math.round(anchor.getBoundingClientRect().top + window.scrollY);
-          if (y !== at) {
-            at = y;
-            window.scrollTo({ top: y - coveredAbove(anchor) - GAP, behavior: 'instant' });
-            // A bar that sticks to the top is somewhere else once the page has moved.
-            at = Math.round(anchor.getBoundingClientRect().top + window.scrollY);
-          }
+      if (anchor) {
+        // Where it is in the page. When that changes (or at first), bring it into view.
+        // So does turning a phone sideways.
+        if (window.innerWidth !== wide) {
+          wide = window.innerWidth;
+          at = null;
         }
-        const next = measure(anchor, bubble.current);
-        const key = JSON.stringify(next);
-        if (key !== last) {
-          last = key;
-          setLayout(next);
+        const y = Math.round(anchor.getBoundingClientRect().top + window.scrollY);
+        if (y !== at) {
+          at = y;
+          window.scrollTo({ top: y - coveredAbove(anchor) - GAP, behavior: 'instant' });
+          // A bar that sticks to the top is somewhere else once the page has moved.
+          at = Math.round(anchor.getBoundingClientRect().top + window.scrollY);
         }
+      }
+      const next = measure(anchor);
+      const key = JSON.stringify(next);
+      if (key !== last) {
+        last = key;
+        setHole(next);
       }
       frame = requestAnimationFrame(look);
     };
@@ -118,11 +88,9 @@ export function TourGuide() {
     return () => cancelAnimationFrame(frame);
   }, [id, anchorName]);
 
-  // Once it's placed: until then it's hidden, and can't take the focus.
-  const placed = layout !== null;
   useEffect(() => {
-    if (id && placed) title.current?.focus({ preventScroll: true });
-  }, [id, placed]);
+    if (id) title.current?.focus({ preventScroll: true });
+  }, [id]);
 
   const go = (to: string) => void navigate(to);
   const close = () => go(afterTour(pathname, search));
@@ -150,7 +118,6 @@ export function TourGuide() {
       (e.shiftKey ? end : first).focus();
     }
   };
-  const { hole } = layout ?? { hole: null };
 
   return (
     <div className="tour" onKeyDown={onKeyDown}>
@@ -166,58 +133,61 @@ export function TourGuide() {
         aria-modal={!step?.live}
         aria-labelledby="h-tour"
         aria-describedby={step ? 'p-tour' : undefined}
-        style={layout ? { top: layout.top, left: layout.left } : { visibility: 'hidden' }}
       >
-        {step && (
-          <div className="tour__top">
-            <p className="tour__count">{TOUR_TEXT.count(step.n)}</p>
-            <FeedbackLink className="tour__feedback">{DEMO_TEXT.feedbackShort}</FeedbackLink>
-          </div>
-        )}
-        <h2 id="h-tour" className="tour__title" tabIndex={-1} ref={title}>
-          {step ? step.title : ENDING.title}
-        </h2>
-        {step && (
-          <>
-            <p id="p-tour">{step.words}</p>
-            {step.link && (
-              <p>
-                {step.link.lead}{' '}
-                <Link className="tour__link" to={step.link.to}>
-                  {step.link.words}
-                </Link>
+        <div className="tour__words" key={id}>
+          {step && (
+            <div className="tour__top">
+              <p className="tour__count">{TOUR_TEXT.count(step.n)}</p>
+              <FeedbackLink className="tour__feedback">{DEMO_TEXT.feedbackShort}</FeedbackLink>
+            </div>
+          )}
+          <h2 id="h-tour" className="tour__title" tabIndex={-1} ref={title}>
+            {step ? step.title : ENDING.title}
+          </h2>
+          {step && (
+            <>
+              <p id="p-tour">{step.words}</p>
+              {step.link && (
+                <p>
+                  {step.link.lead}{' '}
+                  <Link className="tour__link" to={step.link.to}>
+                    {step.link.words}
+                  </Link>
+                </p>
+              )}
+              <p className="tour__tag">
+                <span className="sr-only">{TOUR_TEXT.tag}: </span>
+                {step.tag}
               </p>
-            )}
-            <p className="tour__tag">
-              <span className="sr-only">{TOUR_TEXT.tag}: </span>
-              {step.tag}
-            </p>
-          </>
-        )}
-        {done && (
-          <div className="tour__tries">
-            <button
-              type="button"
-              className="btn"
-              onClick={() => {
-                // As it was before anybody pressed anything.
-                rememberInflation(false);
-                go(ENDING.start.to);
-              }}
-            >
-              {ENDING.start.words}
-            </button>
-            <FeedbackLink className="btn">{ENDING.feedback}</FeedbackLink>
-            <button type="button" className="tour__skip" onClick={() => go(ENDING.jump.to)}>
-              {ENDING.jump.words}
-            </button>
-          </div>
-        )}
+            </>
+          )}
+          {done && (
+            <div className="tour__tries">
+              <button
+                type="button"
+                className="btn"
+                onClick={() => {
+                  // As it was before anybody pressed anything.
+                  rememberInflation(false);
+                  go(ENDING.start.to);
+                }}
+              >
+                {ENDING.start.words}
+              </button>
+              <FeedbackLink className="btn">{ENDING.feedback}</FeedbackLink>
+              <button type="button" className="tour__skip" onClick={() => go(ENDING.jump.to)}>
+                {ENDING.jump.words}
+              </button>
+            </div>
+          )}
+        </div>
         <div className="tour__go">
           <button type="button" className="tour__skip" onClick={close}>
             {done ? TOUR_TEXT.finish : TOUR_TEXT.skip}
           </button>
-          {i !== 0 && (
+          {i === 0 ? (
+            <Gap like="btn btn--soft btn--small">{TOUR_TEXT.back}</Gap>
+          ) : (
             <button
               type="button"
               className={done ? 'tour__skip tour__skip--end' : 'btn btn--soft btn--small'}
@@ -226,7 +196,9 @@ export function TourGuide() {
               {TOUR_TEXT.back}
             </button>
           )}
-          {step && (
+          {done ? (
+            <Gap like="btn btn--small">{TOUR_TEXT.next}</Gap>
+          ) : (
             <button
               type="button"
               className="btn btn--small"
@@ -238,5 +210,14 @@ export function TourGuide() {
         </div>
       </div>
     </div>
+  );
+}
+
+/** Keeps a button's place where there isn't one, so the others don't move into it. */
+function Gap({ like, children }: { like: string; children: string }) {
+  return (
+    <span className={`${like} tour__gap`} aria-hidden="true">
+      {children}
+    </span>
   );
 }

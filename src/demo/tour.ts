@@ -194,7 +194,10 @@ export const ENDING = {
   /** From the very beginning: the quiz, with nothing carried over from the tour. */
   start: { words: 'Try it yourself', to: '/quiz' },
   feedback: 'Give feedback (3 minutes)',
-  jump: { words: 'Jump to Year 6 and make your own choice', to: '/kid?plan=balanced&day=1907' },
+  jump: {
+    words: 'Jump to Year 6, the hold-or-sell moment, and make your own choice',
+    to: '/kid?plan=balanced&day=1907',
+  },
 } as const;
 
 export const TOUR_TEXT = {

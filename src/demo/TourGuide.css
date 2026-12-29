@@ -17,16 +17,32 @@
 .tour__bubble {
   position: fixed;
   z-index: 61;
-  display: grid;
+  right: 8px;
+  bottom: 8px;
+  left: 8px;
+  display: flex;
+  flex-direction: column;
   gap: 0.5rem;
-  width: min(100vw - 1rem, 30rem);
+  box-sizing: border-box;
+  max-width: 30rem;
   max-height: 60dvh;
-  overflow-y: auto;
+  margin: 0 auto;
   padding: 0.9rem var(--pad);
   border: 2px solid var(--bb-purple);
   border-radius: 12px;
   background: var(--bb-white);
   color: var(--bb-ink);
+}
+/* Very large text makes the words scroll, and leaves the buttons where they are. */
+.tour__words {
+  display: grid;
+  gap: 0.5rem;
+  min-height: 0;
+  overflow-y: auto;
+}
+/* A scrollbar that comes and goes from page to page would move the bubble. */
+html:has(.tour) {
+  overflow-y: scroll;
 }
 .tour__bubble p {
   margin: 0;
@@ -81,12 +97,10 @@
   align-items: center;
   justify-content: flex-end;
   gap: 0.5rem;
-  /* Always in reach, even when very large text makes the words scroll. */
-  position: sticky;
-  bottom: -0.9rem;
-  margin-bottom: -0.9rem;
-  padding-bottom: 0.9rem;
-  background: var(--bb-white);
+  flex: none;
+}
+.tour__gap {
+  visibility: hidden;
 }
 .tour__skip.tour__skip--end {
   min-width: 44px;
@@ -111,7 +125,7 @@
 /* A projector or a big screen: easy to read from the back. */
 @media (min-width: 1600px) {
   .tour__bubble {
-    width: 38rem;
+    max-width: 38rem;
     font-size: 1.25rem;
   }
 }

@@ -26,6 +26,6 @@ export const SOON: {
     name: 'Inflation, deeper',
     started: true,
     about:
-      'The demo already shows what your money could buy next year. Next: why prices rise, and how interest rates respond.',
+      'The demo already shows what your money is really worth compared with Year 1. Next: why prices rise, and how interest rates respond.',
   },
 ];

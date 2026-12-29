@@ -1,10 +1,10 @@
 // The class clock as a lesson map: what "Next" goes to, where things sit on the timeline, and the
 // stretch of the Year 6 drop that can be watched day by day. All from the one list of moments.
 
-import { classDay, END_DATE, FIRST_DATE, formatMonth } from '../lib/classTime';
+import { classDay, END_DATE, FIRST_DATE, formatDay, formatMonth } from '../lib/classTime';
 import { DEMO_TEXT } from './demoText';
 import type { Moment } from './moments';
-import { SELL_DAY, START_DAY } from './plans';
+import { START_DAY } from './plans';
 import { dateOf } from './rebuild';
 
 const dayOf = (moments: Moment[], id: Moment['id']) => moments.find((m) => m.id === id)?.day;
@@ -13,23 +13,23 @@ const dayOf = (moments: Moment[], id: Moment['id']) => moments.find((m) => m.id 
 export const nextMoment = (moments: Moment[], day: number): Moment | null =>
   moments.find((m) => m.day > day) ?? null;
 
-/**
- * What the main button says: "Next: First dividend". Null at the end. `undecided` is a student who
- * hasn't chosen hold or sell: once the drop has begun, that's where their clock goes next.
- */
-export function nextLabel(moments: Moment[], day: number, undecided: boolean): string | null {
-  const start = dayOf(moments, 'year6_drop');
-  const choiceNext = undecided && start !== undefined && day >= start && day <= SELL_DAY;
-  const label = choiceNext ? DEMO_TEXT.dropTitle : nextMoment(moments, day)?.label;
-  return label ? DEMO_TEXT.nextUp(label) : null;
-}
-
 /** "Year 1, Month 4". */
 export const monthOf = (day: number) => formatMonth(dateOf(FIRST_DATE, day));
 
-/** "Year 1, Month 4: First dividend". */
+/** A moment's name, or "Coming up" until the clock reaches it: no spoilers for the class. */
+export const nameOn = (m: Moment, day: number): string =>
+  m.day > day ? DEMO_TEXT.comingUp : m.label;
+/** "Year 1, Month 4: First dividend", or "Year 1, Month 4: Coming up". */
+export const whenAndName = (m: Moment, day: number): string => {
+  if (m.id !== 'end') return `${monthOf(m.day)}: ${nameOn(m, day)}`;
+  return m.day > day ? `Year 10: ${DEMO_TEXT.comingUp}` : m.label;
+};
+/** Its date on the button that goes there: "Year 1, Month 4, day 1". */
+export const dayOfMoment = (m: Moment, day: number): string =>
+  m.id === 'end' && m.day > day ? 'Year 10' : formatDay(dateOf(FIRST_DATE, m.day));
+/** For the printed unit plan, with every moment's full name. Never for a screen a class can see. */
 export const whenAndWhat = (m: Moment): string =>
-  m.id === 'end' ? m.label : `${monthOf(m.day)}: ${m.label}`;
+  m.id === 'end' ? m.label : `${monthOf(m.day)}: ${m.full ?? m.label}`;
 /** "Year 1, Month 4: First dividend paid", on a moment's day. */
 export const justHappened = (m: Moment): string =>
   m.id === 'end' ? m.happened : `${monthOf(m.day)}: ${m.happened}`;

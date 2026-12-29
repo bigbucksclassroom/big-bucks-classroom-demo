@@ -3,12 +3,18 @@
 
 import type { Patience } from '../../demo/classData';
 import { DEMO_TEXT } from '../../demo/demoText';
+import { SELL_DAY } from '../../demo/plans';
 import { useKidView } from '../kidView';
 import { useRead } from './useRead';
 
 export function PatienceCard() {
   const view = useKidView();
   const mine = useRead<Patience>('my_patience', view);
+  const later =
+    view.choice === 'hold' &&
+    view.day >= SELL_DAY &&
+    mine &&
+    !mine.reasons.some((r) => r.key === 'drops');
   return (
     <section className="card board" aria-labelledby="h-patience" data-tour="patience">
       <h2 id="h-patience" className="card__title">
@@ -17,11 +23,12 @@ export function PatienceCard() {
       {!mine || mine.points === 0 ? (
         <p className="muted">
           {mine && `${DEMO_TEXT.patienceNone} `}
-          {DEMO_TEXT.boardEmpty}
+          {later ? DEMO_TEXT.patienceLater : DEMO_TEXT.boardEmpty}
         </p>
       ) : (
         <>
           <p className="board__points">{mine.points} points</p>
+          {later && <p>{DEMO_TEXT.patienceLater}</p>}
           <dl className="board__why">
             {mine.reasons.map((r) => (
               <div key={r.key}>

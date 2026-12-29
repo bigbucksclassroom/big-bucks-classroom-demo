@@ -28,7 +28,7 @@ Two large buttons:
 - ${ENDING.start.words}, which opens the quiz with nothing carried over
 - ${ENDING.feedback}, which opens the form in a new tab
 
-Then small links: ${ENDING.jump.words}, ${TOUR_TEXT.finish} and ${TOUR_TEXT.back}.
+Then small links: "${ENDING.jump.words}", ${TOUR_TEXT.finish} and ${TOUR_TEXT.back}.
 `;
 }
 

@@ -16,8 +16,8 @@ import { Icon } from '../components/Icon';
 import { Whole } from '../components/Whole';
 import { addMonths, addWeek, addYear } from '../demo/clock';
 import { DEMO_TEXT } from '../demo/demoText';
-import { canWatchDaily, justHappened, nextDay, nextLabel, nextMoment } from '../demo/lessonMap';
-import type { Moment, MomentId } from '../demo/moments';
+import { canWatchDaily, justHappened, nextDay, nextMoment } from '../demo/lessonMap';
+import type { Moment } from '../demo/moments';
 import { SELL_DAY, START_DAY } from '../demo/plans';
 import { STEPS, tourFrom } from '../demo/tour';
 import { dateOf } from '../demo/rebuild';
@@ -117,7 +117,7 @@ export function ClockBar({
     (to(atEnd ? 'btn--back' : 'btn--next') ?? to('toggle'))?.focus();
   }, [day, atEnd]);
 
-  const next = nextLabel(moments, day, undecided);
+  const next = nextMoment(moments, day) && DEMO_TEXT.nextUp;
   const now = moments.find((m) => m.day === day);
   /** Moving the clock by hand pauses Play. */
   const move = (to: Step) => {
@@ -259,7 +259,6 @@ export function ClockBar({
               )}
               {step('Back to Year 1', atStart ? null : () => START_DAY, 'back')}
             </div>
-            {phone && next && <p className="clock__coming">{next}</p>}
             <Timeline
               moments={moments}
               day={day}
@@ -275,7 +274,7 @@ export function ClockBar({
 }
 
 interface QuestionsAt {
-  id: (m: MomentId) => string;
+  id: (m: Moment) => string;
   open: (e: MouseEvent<HTMLAnchorElement>) => void;
 }
 function JustHappened({ moment, questions }: { moment: Moment; questions?: QuestionsAt }) {
@@ -286,7 +285,7 @@ function JustHappened({ moment, questions }: { moment: Moment; questions?: Quest
       </span>
     );
   return (
-    <a className="clock__just" href={`#${questions.id(moment.id)}`} onClick={questions.open}>
+    <a className="clock__just" href={`#${questions.id(moment)}`} onClick={questions.open}>
       <Whole text={justHappened(moment)} />
       <span className="sr-only">: {DEMO_TEXT.seeQuestions}</span>
     </a>

@@ -25,22 +25,23 @@ import {
   START_DAY,
   withSettings,
 } from '../demo/plans';
-import type { MomentId } from '../demo/moments';
+import { dayOfMoment, nameOn } from '../demo/lessonMap';
+import type { Moment } from '../demo/moments';
+import { snapshotDay } from '../demo/rebuild';
 import { classTips, INFLATION_TIP } from '../demo/tips';
-import { dateOf, snapshotDay } from '../demo/rebuild';
 import { ClockBar, type Step } from '../kid/ClockBar';
 import { MixBar } from '../kid/class/MixBar';
 import { PointsHelp } from '../kid/class/PatienceCard';
 import '../kid/home/Home.css';
 import '../kid/tips/Tips.css';
-import { FIRST_DATE, formatDay } from '../lib/classTime';
 import { formatCents } from '../lib/money';
 import { ClassGraph } from './ClassGraph';
 import { QUESTIONS } from './questions';
 import './Teacher.css';
 
 const QUESTIONS_AT = {
-  id: (m: MomentId) => `questions-${m}`,
+  /** By its day: the address shows in the browser's corner, and a moment's id can say too much. */
+  id: (m: Moment) => `questions-${m.day}`,
   /** Brings them into view below the clock, which can stick to the top, and moves the focus there. */
   open: (e: MouseEvent<HTMLAnchorElement>) => {
     const at = document.getElementById(e.currentTarget.hash.slice(1));
@@ -120,7 +121,7 @@ export default function Teacher() {
     );
 
   const { day, moments, list, summary, graph } = shown;
-  const rows = classRows(list, summary, day);
+  const rows = classRows(list, summary, day, moments);
   const settings = settingsFrom(search);
   const ranking = patienceRanking(list, summary, day);
   const presenting = isPresenting(search);
@@ -174,7 +175,7 @@ export default function Teacher() {
           <h2 id="h-glance" className="card__title">
             {DEMO_TEXT.glance}
           </h2>
-          <p className="teacher__spot">{spotlight(summary, rows, day)}</p>
+          <p className="teacher__spot">{spotlight(summary, rows, day, moments)}</p>
           <ul className="roster">
             {rows.map((r) => (
               <RosterRow key={r.id} r={r} />
@@ -201,27 +202,29 @@ export default function Teacher() {
             {moments.map((m) => (
               <li
                 key={m.id}
-                id={QUESTIONS_AT.id(m.id)}
+                id={QUESTIONS_AT.id(m)}
                 tabIndex={-1}
                 className={m.day === day ? 'lesson lesson--now' : 'lesson'}
                 aria-current={m.day === day ? 'step' : undefined}
               >
                 <div className="lesson__top">
-                  <h3 className="lesson__name">{m.label}</h3>
+                  <h3 className="lesson__name">{nameOn(m, day)}</h3>
                   <button
                     type="button"
                     className="btn btn--soft btn--small"
-                    aria-label={`${formatDay(dateOf(FIRST_DATE, m.day))}: go to ${m.label}`}
+                    aria-label={`${dayOfMoment(m, day)}: ${DEMO_TEXT.goToMoment}`}
                     onClick={() => go(() => m.day)}
                   >
-                    {formatDay(dateOf(FIRST_DATE, m.day))}
+                    {dayOfMoment(m, day)}
                   </button>
                 </div>
-                <ul className="lesson__asks">
-                  {QUESTIONS[m.id].map((q) => (
-                    <li key={q}>{q}</li>
-                  ))}
-                </ul>
+                {m.day <= day && (
+                  <ul className="lesson__asks">
+                    {QUESTIONS[m.id].map((q) => (
+                      <li key={q}>{q}</li>
+                    ))}
+                  </ul>
+                )}
               </li>
             ))}
           </ol>

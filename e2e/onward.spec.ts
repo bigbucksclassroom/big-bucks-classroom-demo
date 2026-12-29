@@ -5,7 +5,7 @@ import { PLANS, SELL_DAY } from '../src/demo/plans.ts';
 import { setText, SIZES } from './layoutCheck';
 
 const time = (page: Page) => page.locator('.clock__time');
-const next = (page: Page) => page.getByRole('button', { name: /^Next:/ });
+const next = (page: Page) => page.getByRole('button', { name: DEMO_TEXT.nextUp });
 const onward = (page: Page) => page.getByRole('button', { name: DEMO_TEXT.onward });
 const words = { hold: DEMO_TEXT.held, sell: DEMO_TEXT.sold('Year 7, Month 3') };
 

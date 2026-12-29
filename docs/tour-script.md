@@ -92,4 +92,4 @@ Two large buttons:
 - Try it yourself, which opens the quiz with nothing carried over
 - Give feedback (3 minutes), which opens the form in a new tab
 
-Then small links: Jump to Year 6 and make your own choice, Close the tour and Back.
+Then small links: "Jump to Year 6, the hold-or-sell moment, and make your own choice", Close the tour and Back.

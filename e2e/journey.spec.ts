@@ -27,7 +27,7 @@ for (const [name, id, split] of [
     await expect(page.getByText("You don't own any yet").first()).toBeVisible();
     // All three have an avatar and badges.
     await expect(page.getByRole('link', { name: 'Your badges' })).toBeVisible();
-    await press(page, 'Next: Your funds are bought');
+    await press(page, DEMO_TEXT.nextUp);
     await expect(time(page)).toHaveText('Year 1 · Month 1 day 8');
     await expect(page.locator('main')).not.toContainText('On hold');
     await expect(page.getByText(/^Yours: \$/).first()).toBeVisible();
@@ -80,35 +80,36 @@ test('every clock button, from the keyboard', async ({ page }) => {
 
 test('Next goes through them all, on the screen you’re on', async ({ page }) => {
   await page.goto('./kid/graphs?plan=balanced&day=1&g=funds');
-  for (const [label, day, when] of [
-    ['Your funds are bought', 8, 'Year 1 · Month 1'],
-    ['First interest', 36, 'Year 1 · Month 2'],
-    ['First dividend', 92, 'Year 1 · Month 4'],
-    ['First 1-year GIC matures', 372, 'Year 2 · Month 1'],
-    ['The Year 4 dip', 1429, 'Year 4 · Month 11'],
-    ['The Year 6 drop', 1878, 'Year 6 · Month 2'],
-    ['The bottom of the Year 6 drop', 1908, 'Year 6 · Month 3'],
-    ['The Year 8 slide', 2906, 'Year 8 · Month 12'],
-    ['End of Year 10', 3654, 'End of Year 10'],
+  for (const [day, when] of [
+    [8, 'Year 1 · Month 1'],
+    [36, 'Year 1 · Month 2'],
+    [92, 'Year 1 · Month 4'],
+    [372, 'Year 2 · Month 1'],
+    [1429, 'Year 4 · Month 11'],
+    [1878, 'Year 6 · Month 2'],
+    [1908, 'Year 6 · Month 3'],
+    [2906, 'Year 8 · Month 12'],
+    [3654, 'End of Year 10'],
   ] as const) {
     if (day === 1908) {
       // The drop's choice comes first.
-      await press(page, 'Next: Hold or sell?');
+      await press(page, DEMO_TEXT.nextUp);
       await page.getByRole('button', { name: DEMO_TEXT.hold, exact: true }).click();
     }
-    await press(page, `Next: ${label}`);
+    await press(page, DEMO_TEXT.nextUp);
     await expect(time(page)).toContainText(when);
     await expect(page.locator('.clock__just')).toBeVisible();
     await expect(page).toHaveURL(
       new RegExp(`/graphs\\?plan=balanced&day=${day}&g=funds(&choice=hold)?$`),
     );
   }
-  await expect(page.getByRole('button', { name: /^Next:/ })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: DEMO_TEXT.nextUp })).toHaveCount(0);
 });
 
 test('a plan with no GICs skips the GIC moment', async ({ page }) => {
   await page.goto('./kid?plan=funds&day=92');
-  await expect(page.getByRole('button', { name: 'Next: The Year 4 dip' })).toBeVisible();
+  await press(page, DEMO_TEXT.nextUp);
+  await expect(time(page)).toContainText('Year 4 · Month 11');
 });
 
 test('a refresh keeps the place, and links keep the plan and day', async ({ page }) => {
@@ -209,7 +210,7 @@ test.describe('with reduced motion', () => {
   test('there is no Play, and the steps still work', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('./kid?plan=balanced&day=1');
-    await press(page, 'Next: Your funds are bought');
+    await press(page, DEMO_TEXT.nextUp);
     await expect(time(page)).toContainText('day 8');
     await expect(page.getByRole('button', { name: /Play|Pause/ })).toHaveCount(0);
   });
@@ -258,7 +259,7 @@ for (const screen of ['kid?plan=balanced&day=1', 'teacher?day=1'])
     });
     await page.goto(`./${screen}`);
     await expect(time(page)).toContainText('Year 1 · Month 1');
-    await rapid(page, 'Next:', 2);
+    await rapid(page, DEMO_TEXT.nextUp, 2);
     await expect(page).toHaveURL(/day=36\b/);
     await expect(time(page)).toContainText('Year 1 · Month 2 day 5');
     // Different buttons, pressed as fast as a person could.
@@ -292,7 +293,7 @@ test('a press in the same instant as the choice counts, and one before it does n
   await page.goto('./kid?plan=balanced&day=1907');
   await expect(page.getByRole('heading', { name: DEMO_TEXT.dropTitle })).toBeVisible();
   await rapid(page, '+1 year', 2);
-  await rapid(page, 'Next:', 2);
+  await rapid(page, DEMO_TEXT.nextUp, 2);
   await expect(page).toHaveURL(/day=1907$/);
   await expect(page.getByRole('heading', { name: DEMO_TEXT.dropTitle })).toBeVisible();
   // Both presses before the page has drawn anything new.

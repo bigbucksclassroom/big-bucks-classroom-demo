@@ -8,22 +8,24 @@ const just = (page: Page) => page.locator('.clock__just');
 const group = (page: Page) => page.getByRole('group', { name: 'Move the class clock' });
 const press = (page: Page, name: string | RegExp) =>
   group(page).getByRole('button', { name }).click();
-const next = (page: Page) => group(page).getByRole('button', { name: /^Next:/ });
+const next = (page: Page) => group(page).getByRole('button', { name: DEMO_TEXT.nextUp });
 const daily = (page: Page) => group(page).getByRole('button', { name: DEMO_TEXT.watchDaily });
-const dot = (page: Page, name: string) =>
-  page.getByRole('group', { name: DEMO_TEXT.timeline }).getByRole('button', { name });
+/** By its place: the ones ahead all say "Coming up". */
+const dot = (page: Page, n: number) =>
+  page.locator(`.strip__dots li:nth-child(${n}) > .strip__dot`);
 
 test('the timeline: every dot jumps to its moment, forward and back', async ({ page }) => {
   await page.goto('./kid/graphs?plan=balanced&day=1&g=funds');
   await expect(page.locator('.strip__dot')).toHaveCount(9);
-  await dot(page, 'Year 4, Month 11: The Year 4 dip').click();
+  await expect(dot(page, 5)).toHaveAccessibleName('Year 4, Month 11: Coming up');
+  await dot(page, 5).click();
   await expect(time(page)).toContainText('Year 4 · Month 11');
   await expect(just(page)).toHaveText('Year 4, Month 11: Funds near their Year 4 lows');
   await expect(page).toHaveURL(/\/graphs\?plan=balanced&day=1429&g=funds$/);
   await expect(page.locator('.strip__dot[aria-current="step"]')).toHaveAccessibleName(
     'Year 4, Month 11: The Year 4 dip',
   );
-  await dot(page, 'First dividend').click();
+  await dot(page, 3).click();
   await expect(time(page)).toContainText('Year 1 · Month 4');
   // Between moments there's no such line, and no dot is the one.
   await press(page, '+1 month');
@@ -40,20 +42,20 @@ test('the timeline: every dot jumps to its moment, forward and back', async ({ p
 
 test('a dot past the drop lands on the choice, and going back asks again', async ({ page }) => {
   await page.goto('./kid?plan=balanced&day=1');
-  await dot(page, 'The Year 8 slide').click();
+  await dot(page, 8).click();
   await expect(time(page)).toContainText('Year 6 · Month 3 day 21');
   await expect(page.getByRole('heading', { name: DEMO_TEXT.dropTitle })).toBeVisible();
-  await expect(next(page)).toHaveAccessibleName(/^Next: Hold or sell\?/);
+  await expect(next(page)).toHaveAccessibleName(DEMO_TEXT.nextUp);
   await expect(next(page)).toBeDisabled();
-  await expect(dot(page, 'The bottom of the Year 6 drop')).toBeDisabled();
+  await expect(dot(page, 7)).toBeDisabled();
   await page.getByRole('button', { name: DEMO_TEXT.hold, exact: true }).click();
   await expect(next(page)).toBeEnabled();
-  await dot(page, 'The Year 8 slide').click();
+  await dot(page, 8).click();
   await expect(time(page)).toContainText('Year 8 · Month 12');
-  await dot(page, 'First interest').click();
+  await dot(page, 2).click();
   await expect(time(page)).toContainText('Year 1 · Month 2');
   await expect(page).not.toHaveURL(/choice=/);
-  await dot(page, 'End of Year 10').click();
+  await dot(page, 9).click();
   await expect(time(page)).toContainText('Year 6 · Month 3 day 21');
   await expect(page.getByRole('heading', { name: DEMO_TEXT.dropTitle })).toBeVisible();
 });
@@ -62,15 +64,19 @@ test('the timeline by keyboard: the dots in order, each with its name showing', 
   page,
 }) => {
   await page.goto('./kid?plan=balanced&day=1');
-  await dot(page, 'Your funds are bought').focus();
-  for (const name of ['First interest', 'First dividend']) {
+  await dot(page, 1).focus();
+  for (const [n, when] of [
+    [2, 'Year 1, Month 2'],
+    [3, 'Year 1, Month 4'],
+  ] as const) {
     await page.keyboard.press('Tab');
-    await expect(dot(page, name)).toBeFocused();
-    await expect(page.locator('.strip__name:visible')).toHaveText(new RegExp(`${name}$`));
+    await expect(dot(page, n)).toBeFocused();
+    await expect(page.locator('.strip__name:visible')).toHaveText(`${when}: Coming up`);
   }
   await page.keyboard.press('Enter');
   await expect(time(page)).toContainText('Year 1 · Month 4');
-  await expect(dot(page, 'First dividend')).toBeFocused();
+  await expect(dot(page, 3)).toBeFocused();
+  await expect(page.locator('.strip__name:visible')).toHaveText('Year 1, Month 4: First dividend');
 });
 
 test('the years are under the dots on wider screens, and not on phones', async ({ page }) => {
@@ -95,7 +101,7 @@ test('day by day: only around the drop, one day at a time, up to the choice', as
   await expect(next(page)).toBeVisible();
   await expect(daily(page)).toHaveCount(0);
   await expect(group(page).getByRole('button', { name: '+1 week' })).toHaveCount(0);
-  await press(page, 'Next: The Year 6 drop');
+  await press(page, DEMO_TEXT.nextUp);
   await expect(just(page)).toHaveText('Year 6, Month 2: The Year 6 drop begins');
   for (const day of [22, 23, 24]) {
     await daily(page).click();
@@ -109,7 +115,7 @@ test('day by day: only around the drop, one day at a time, up to the choice', as
   await expect(daily(page)).toBeDisabled();
   await page.getByRole('button', { name: DEMO_TEXT.hold, exact: true }).click();
   await daily(page).click();
-  await expect(just(page)).toHaveText('Year 6, Month 3: The lowest day of the Year 6 drop');
+  await expect(just(page)).toHaveText('Year 6, Month 3: Hold or sell?');
   // A week after the bottom it's done, and the keyboard goes on to Next.
   for (let day = 23; day <= 29; day++) {
     await daily(page).focus();
@@ -122,7 +128,7 @@ test('day by day: only around the drop, one day at a time, up to the choice', as
 
 test('at the end Next goes, and the keyboard goes to Back to Year 1', async ({ page }) => {
   await page.goto('./kid?plan=balanced&day=3600&choice=hold');
-  await group(page).getByRole('button', { name: 'Next: End of Year 10' }).focus();
+  await group(page).getByRole('button', { name: DEMO_TEXT.nextUp }).focus();
   await page.keyboard.press('Enter');
   await expect(time(page)).toHaveText('End of Year 10');
   await expect(just(page)).toHaveText('The end of Year 10');
@@ -134,8 +140,8 @@ test('the teacher: Next has no stop at the drop, and the line leads to the quest
   page,
 }) => {
   await page.goto('./teacher?day=1429');
-  await press(page, 'Next: The Year 6 drop');
-  await press(page, 'Next: The bottom of the Year 6 drop');
+  await press(page, DEMO_TEXT.nextUp);
+  await press(page, DEMO_TEXT.nextUp);
   await expect(time(page)).toContainText('Year 6 · Month 3 day 22');
   for (const size of [
     { width: 1280, height: 800 },
@@ -145,14 +151,14 @@ test('the teacher: Next has no stop at the drop, and the line leads to the quest
     await page.evaluate(() => window.scrollTo(0, 0));
     if (size.width < 600) await page.locator('.clock__toggle').click();
     await just(page).click();
-    const asks = page.locator('#questions-year6_bottom');
+    const asks = page.locator('#questions-1908');
     await expect(asks).toBeFocused();
-    await expect(asks).toContainText('Could anyone know this was the lowest day?');
+    await expect(asks).toContainText('Could anyone know what prices would do next?');
     // In view, and not behind the clock.
     const heading = (await asks.locator('h3').boundingBox())!;
     expect(
       await page.evaluate(
-        ({ x, y }) => !!document.elementFromPoint(x, y)?.closest('#questions-year6_bottom'),
+        ({ x, y }) => !!document.elementFromPoint(x, y)?.closest('#questions-1908'),
         { x: heading.x + 5, y: heading.y + heading.height / 2 },
       ),
     ).toBe(true);

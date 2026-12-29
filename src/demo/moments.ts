@@ -3,6 +3,7 @@
 // neutral: what happened and when in the class, nothing about the world outside.
 
 import { FIRST_DATE } from '../lib/classTime';
+import { DEMO_TEXT } from './demoText';
 import { SELL_DAY } from './plans';
 import { numberOf, type HistoryFile, type MarketFile, type PricesFile } from './rebuild';
 
@@ -14,8 +15,10 @@ export interface MomentData {
 }
 export interface Moment {
   id: MomentId;
-  /** Still to come: "First dividend". */
+  /** "First dividend". Screens show it once the clock is there (nameOn, in lessonMap.ts). */
   label: string;
+  /** The unit plan's name for it, when the class's would say too little. */
+  full?: string;
   /** Just been: "First dividend paid". */
   happened: string;
   /** The snapshot that shows it. */
@@ -110,8 +113,10 @@ export const MOMENTS: (Omit<Moment, 'day'> & { find: (d: MomentData) => number |
   },
   {
     id: 'year6_bottom',
-    label: 'The bottom of the Year 6 drop',
-    happened: 'The lowest day of the Year 6 drop',
+    // Nobody in the class knows on the day that it was the lowest.
+    label: DEMO_TEXT.dropTitle,
+    full: 'The bottom of the Year 6 drop',
+    happened: DEMO_TEXT.dropTitle,
     find: (d) => lowest(worstFund(d.prices, 6)),
   },
   {
@@ -130,9 +135,9 @@ export const MOMENTS: (Omit<Moment, 'day'> & { find: (d: MomentData) => number |
 
 /** A plan's moments in order, each on the first snapshot that shows it. */
 export function findMoments(data: MomentData): Moment[] {
-  return MOMENTS.flatMap(({ id, label, happened, find }) => {
+  return MOMENTS.flatMap(({ find, ...moment }) => {
     const on = find(data);
     const day = on === undefined ? undefined : data.market.days.find((n) => n >= on);
-    return day === undefined ? [] : [{ id, label, happened, day }];
+    return day === undefined ? [] : [{ ...moment, day }];
   }).sort((a, b) => a.day - b.day);
 }

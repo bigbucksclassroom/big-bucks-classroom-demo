@@ -148,10 +148,6 @@ a.clock__just {
 .clock--phone .clock__more[hidden] {
   display: none;
 }
-.clock__coming {
-  order: -1;
-  font-weight: 600;
-}
 /* The timeline comes before the buttons, from edge to edge. */
 .clock--phone .strip {
   order: -1;

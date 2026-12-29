@@ -7,7 +7,7 @@ import { check, layoutProblems } from './layoutCheck';
 const PHONE = { width: 375, height: 812 };
 const time = (page: Page) => page.locator('.clock__time');
 const toggle = (page: Page) => page.locator('.clock__toggle');
-const next = (page: Page) => page.getByRole('button', { name: /^Next:/ });
+const next = (page: Page) => page.getByRole('button', { name: DEMO_TEXT.nextUp });
 
 test.describe('on a phone', () => {
   test.use({ viewport: PHONE });
@@ -37,7 +37,7 @@ test.describe('on a phone', () => {
     await page.goto('./kid?plan=balanced&day=1');
     await expect(toggle(page)).toHaveText(/^Year 1 · Month 1/);
     await expect(next(page)).toHaveText(/Next ›$/);
-    await expect(next(page)).toHaveAccessibleName(/^Next: Your funds are bought/);
+    await expect(next(page)).toHaveAccessibleName(DEMO_TEXT.nextUp);
     await expect(page.locator('.strip')).toHaveCount(0);
     await next(page).click();
     await expect(time(page)).toContainText('day 8');
@@ -87,13 +87,13 @@ test('dots on a touch screen: a tap names it, Go or a second tap jumps', async (
     await expect(time(page)).toContainText('Year 1 · Month 1');
     if (viewport === PHONE) await toggle(page).tap();
     await dot(3).tap();
-    await expect(go).toHaveAccessibleName('Go: Year 1, Month 4: First dividend');
-    await expect(page.locator('.strip__asked .strip__name')).toContainText('First dividend');
+    await expect(go).toHaveAccessibleName('Go: Year 1, Month 4: Coming up');
+    await expect(page.locator('.strip__asked .strip__name')).toContainText('Coming up');
     await expect(time(page)).toContainText('Year 1 · Month 1');
     expect(await layoutProblems(page)).toEqual([]);
     // Another dot's name takes its place, and a tap elsewhere puts it away.
     await dot(5).tap();
-    await expect(go).toHaveAccessibleName(/The Year 4 dip$/);
+    await expect(go).toHaveAccessibleName('Go: Year 4, Month 11: Coming up');
     await page.touchscreen.tap(6, 700); // the page's empty edge
     await expect(go).toHaveCount(0);
     await dot(5).tap();
@@ -107,16 +107,17 @@ test('dots on a touch screen: a tap names it, Go or a second tap jumps', async (
   // One past the choice says its name, and there's no going there yet.
   await page.goto('./kid?plan=balanced&day=1907');
   await dot(9).tap({ force: true }); // (marked as unavailable, which Playwright would wait for)
-  await expect(page.locator('.strip__asked .strip__name')).toContainText('End of Year 10');
+  await expect(page.locator('.strip__asked .strip__name')).toContainText('Year 10: Coming up');
   await expect(go).toHaveCount(0);
 });
 
 test('tablets show every dot’s name', async ({ page }) => {
   for (const width of [673, 768, 800, 1280]) {
     await page.setViewportSize({ width, height: 1000 });
-    await page.goto('./teacher?day=1');
+    await page.goto('./teacher?day=1429');
     await expect(page.locator('.strip__label:visible')).toHaveCount(9);
     await expect(page.locator('.strip__label').nth(4)).toHaveText('The Year 4 dip');
+    await expect(page.locator('.strip__label').nth(5)).toHaveText('Coming up');
   }
 });
 

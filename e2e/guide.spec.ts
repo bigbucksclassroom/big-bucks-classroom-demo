@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { DEMO_TEXT } from '../src/demo/demoText.ts';
 import { FEEDBACK_URL } from '../src/demo/links.ts';
 import { DONE, ENDING, STEPS, TOUR_TEXT, tourAt } from '../src/demo/tour.ts';
-import { check, SIZES, textFor } from './layoutCheck';
+import { check, setText, SIZES, textFor } from './layoutCheck';
 
 const bubble = (page: Page) => page.getByRole('dialog');
 const press = (page: Page, name: string) =>
@@ -88,7 +88,7 @@ test('Try it yourself starts from the very beginning, with nothing carried over'
   await expect(page.locator('.infl__total')).toBeVisible();
   await page.goto(`.${tourAt(DONE)}`);
   // Two large buttons; the rest are small links.
-  await expect(bubble(page).locator('.btn')).toHaveText([
+  await expect(bubble(page).locator('.btn:visible')).toHaveText([
     ENDING.start.words,
     new RegExp(`^${ENDING.feedback.replace(/[()]/g, '\\$&')}`),
   ]);
@@ -132,7 +132,7 @@ test('a refresh stays on the step; Back, the browser’s Back, and skipping', as
   await press(page, TOUR_TEXT.skip);
   await expect(bubble(page)).toHaveCount(0);
   await expect(page).not.toHaveURL(/tour=/);
-  await clock(page, 'Next: Your funds are bought');
+  await clock(page, DEMO_TEXT.nextUp);
   await expect(page.locator('.clock__time')).toContainText('day 8');
   // And from the menu, once more.
   await page.getByRole('button', { name: DEMO_TEXT.menu }).click();
@@ -201,6 +201,44 @@ for (const size of [...SIZES, { name: 'projector', width: 1920, height: 1080 }])
           await check(page, name, text.scale, wide, false);
           if (step) await shown(page, step.anchor, name);
         }
+    }
+  });
+
+for (const size of [...SIZES, { name: 'projector', width: 1920, height: 1080 }])
+  test(`Skip, Back and Next stay in one place, at ${size.name}`, async ({ page }) => {
+    test.setTimeout(120_000);
+    await page.setViewportSize({ width: size.width, height: size.height });
+    for (const text of textFor(size.width)) {
+      let first: string | undefined;
+      let backAt = '';
+      await page.goto(`.${tourAt(STEPS[0].id)}`);
+      await setText(page, text.scale);
+      for (const s of STEPS) {
+        await expect(bubble(page)).toContainText(s.words);
+        const at = async (name: string) => {
+          const b = (await bubble(page).getByRole('button', { name, exact: true }).boundingBox())!;
+          return [b.x, b.y, b.width, b.height].map(Math.round).join(' ');
+        };
+        await shown(page, s.anchor, `step ${s.id}, ${text.name}`);
+        // Step 1 has nothing to go back to.
+        const back = s.n === 1 ? '' : await at(TOUR_TEXT.back);
+        const now = [await at(TOUR_TEXT.skip), await at(TOUR_TEXT.next)].join(' | ');
+        first ??= now;
+        expect(now, `step ${s.id}, ${text.name}`).toBe(first);
+        if (s.id === '2') backAt = back;
+        else if (back) expect(back, `Back on step ${s.id}, ${text.name}`).toBe(backAt);
+        await press(page, TOUR_TEXT.next);
+      }
+      // The end has no Next, and nothing else is where it was.
+      await expect(bubble(page)).toContainText(ENDING.title);
+      const [x, y, w, h] = first!.split(' | ')[1].split(' ').map(Number);
+      expect(
+        await page.evaluate(
+          ([px, py]) =>
+            document.elementFromPoint(px, py)?.closest('button, a')?.textContent ?? null,
+          [x + w / 2, y + h / 2],
+        ),
+      ).toBeNull();
     }
   });
 

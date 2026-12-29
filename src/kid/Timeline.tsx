@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Whole } from '../components/Whole';
 import { DEMO_TEXT } from '../demo/demoText';
-import { classAt, dots, whenAndWhat } from '../demo/lessonMap';
+import { classAt, dots, nameOn, whenAndName } from '../demo/lessonMap';
 import type { Moment, MomentId } from '../demo/moments';
 import './Timeline.css';
 
@@ -58,12 +58,13 @@ export function Timeline({
         {dots(moments).map(({ moment, year }) => {
           const off = waiting && moment.day > day;
           const showing = asked === moment.id;
+          const name = whenAndName(moment, day);
           return (
             <li key={moment.id} className={showing ? 'strip__asked' : undefined}>
               <button
                 type="button"
                 className={`strip__dot${moment.day < day ? ' strip__dot--past' : ''}`}
-                aria-label={whenAndWhat(moment)}
+                aria-label={name}
                 aria-current={moment.day === day ? 'step' : undefined}
                 aria-disabled={off}
                 onPointerDown={(e) => {
@@ -82,18 +83,18 @@ export function Timeline({
                 {/* (Drawn, so a screen reader has only the full name.) */}
                 <span className="strip__year" aria-hidden="true" data-year={year} />
                 <span className="strip__label" aria-hidden="true">
-                  <Whole text={moment.label} />
+                  <Whole text={nameOn(moment, day)} />
                 </span>
               </button>
               <div className="strip__name">
                 <span aria-hidden="true">
-                  <Whole text={whenAndWhat(moment)} />
+                  <Whole text={name} />
                 </span>
                 {showing && !off && (
                   <button
                     type="button"
                     className="strip__go"
-                    aria-label={`${DEMO_TEXT.go}: ${whenAndWhat(moment)}`}
+                    aria-label={`${DEMO_TEXT.go}: ${name}`}
                     onClick={(e) => {
                       // This button goes: the keyboard stays on the dot.
                       const dot = e.currentTarget

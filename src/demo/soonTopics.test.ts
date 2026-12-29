@@ -19,6 +19,11 @@ describe('Coming soon', () => {
     expect(Math.abs(interest - 39_500)).toBeLessThan(250);
     expect(SOON[1].sample).toMatch(/about 7 years to pay off and costs about \$395/);
   });
+  it('says what the demo already shows about inflation', () => {
+    expect(SOON.find((s) => s.name === 'Inflation, deeper')!.about).toBe(
+      'The demo already shows what your money is really worth compared with Year 1. Next: why prices rise, and how interest rates respond.',
+    );
+  });
   it('has three topics, and one feedback form', () => {
     expect(SOON).toHaveLength(3);
     expect(FEEDBACK_URL).toMatch(/^https:\/\/forms\.gle\/\w+$/);

@@ -7,48 +7,55 @@ import {
   dots,
   justHappened,
   nextDay,
-  nextLabel,
+  nameOn,
   nextMoment,
+  whenAndName,
   whenAndWhat,
 } from './lessonMap';
 import { findMoments } from './moments';
 import { PLANS } from './plans';
+import { QUESTIONS } from '../teacher/questions';
 
 const { days } = market();
 const of = (id: string) =>
   findMoments({ market: market(), prices: prices(), history: history(id) });
 const all = of('s01');
 
-/** [first day it shows, words], for someone whose choice is made (or the teacher). */
-const NEXT: [number, string | null][] = [
-  [1, 'Next: Your funds are bought'],
-  [8, 'Next: First interest'],
-  [36, 'Next: First dividend'],
-  [92, 'Next: First 1-year GIC matures'],
-  [372, 'Next: The Year 4 dip'],
-  [1429, 'Next: The Year 6 drop'],
-  [1878, 'Next: The bottom of the Year 6 drop'],
-  [1908, 'Next: The Year 8 slide'],
-  [2906, 'Next: End of Year 10'],
-  [3654, null],
-];
-const wordsOn = (day: number) => NEXT.filter(([from]) => from <= day).at(-1)![1];
-
-describe('the Next button', () => {
-  it('names the next moment on every day there is', () => {
-    for (const day of days) expect([day, nextLabel(all, day, false)]).toEqual([day, wordsOn(day)]);
-  });
-  it('names the choice, from the start of the drop until it’s made', () => {
+describe('no spoilers', () => {
+  it('a moment has no name until the clock reaches it, on every day there is', () => {
     for (const day of days)
-      expect([day, nextLabel(all, day, true)]).toEqual([
-        day,
-        day >= 1878 && day <= 1907 ? 'Next: Hold or sell?' : wordsOn(day),
-      ]);
+      for (const m of all) {
+        const names = [nameOn(m, day), whenAndName(m, day)];
+        const about = `day ${day}: ${names[1]}`;
+        for (const n of names) {
+          if (m.day <= day) expect(n, about).toContain(m.label);
+          else {
+            expect(n, about).toMatch(/Coming up$/);
+            for (const told of [m.label, m.happened]) expect(n, about).not.toContain(told);
+          }
+        }
+      }
   });
+  it('the hold-or-sell moment never says it was the lowest', () => {
+    for (const m of all)
+      for (const n of [m.label, justHappened(m), whenAndName(m, 3654), ...QUESTIONS[m.id]])
+        expect(n).not.toMatch(/bottom|lowest/i);
+    expect(justHappened(all.find((m) => m.id === 'year6_bottom')!)).toBe(
+      'Year 6, Month 3: Hold or sell?',
+    );
+  });
+  it('the unit plan has the full names', () => {
+    expect(whenAndWhat(all.find((m) => m.id === 'year6_bottom')!)).toBe(
+      'Year 6, Month 3: The bottom of the Year 6 drop',
+    );
+  });
+});
+
+describe('the next moment', () => {
   it('skips the GIC moment in a plan with no GICs', () => {
     const none = of(PLANS.find((p) => p.gics === 0)!.hold);
     expect(none).toHaveLength(8);
-    expect(nextLabel(none, 92, false)).toBe('Next: The Year 4 dip');
+    expect(nextMoment(none, 92)?.day).toBe(1429);
   });
   it('goes through them all and stops', () => {
     const seen = [];
@@ -66,7 +73,7 @@ describe('the line after a jump', () => {
       'Year 2, Month 1: Your first 1-year GIC matured',
       'Year 4, Month 11: Funds near their Year 4 lows',
       'Year 6, Month 2: The Year 6 drop begins',
-      'Year 6, Month 3: The lowest day of the Year 6 drop',
+      'Year 6, Month 3: Hold or sell?',
       'Year 8, Month 12: The Year 8 slide',
       'The end of Year 10',
     ]);
@@ -74,15 +81,15 @@ describe('the line after a jump', () => {
 });
 
 describe('the timeline', () => {
-  it('has a dot for each moment: its day, its year and its name', () => {
-    expect(dots(all).map((d) => [d.moment.day, d.year, whenAndWhat(d.moment)])).toEqual([
+  it('has a dot for each moment: its day, its year and, at the end, its name', () => {
+    expect(dots(all).map((d) => [d.moment.day, d.year, whenAndName(d.moment, 3654)])).toEqual([
       [8, 'Y1', 'Year 1, Month 1: Your funds are bought'],
       [36, 'Y1', 'Year 1, Month 2: First interest'],
       [92, 'Y1', 'Year 1, Month 4: First dividend'],
       [372, 'Y2', 'Year 2, Month 1: First 1-year GIC matures'],
       [1429, 'Y4', 'Year 4, Month 11: The Year 4 dip'],
       [1878, 'Y6', 'Year 6, Month 2: The Year 6 drop'],
-      [1908, 'Y6', 'Year 6, Month 3: The bottom of the Year 6 drop'],
+      [1908, 'Y6', 'Year 6, Month 3: Hold or sell?'],
       [2906, 'Y8', 'Year 8, Month 12: The Year 8 slide'],
       [3654, 'Y10', 'End of Year 10'],
     ]);
