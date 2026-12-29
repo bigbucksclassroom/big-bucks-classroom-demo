@@ -1,73 +1,31 @@
-// The inflation view: "Will my money buy as much next year?" on Home. When it's on
-// (remembered on this device only, like a graph range), each option card gets one line about
-// what its money will buy, from the data (kid_inflation). Never in basic mode.
+// "What is my money really worth?" on Home: one line under the total, saying what it buys in Year 1
+// money. Whether it's on is remembered on this device only, like a graph's range. Never in the
+// simpler view.
 
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { Explain } from '../../components/Glossary';
 import { Icon } from '../../components/Icon';
-import { demoRead } from '../../demo/demoData';
+import type { ClassHome } from '../../demo/classData';
+import { useRead } from '../class/useRead';
 import { useKid } from '../KidShell';
 import { inflationRemembered, rememberInflation } from './inflationSwitch';
-import { inflationLines, useRateHelp } from '../rateHelp';
-import { fundsInflation, gicInflation, savingsInflation, TEXT, totalInflation } from './learnText';
+import { TEXT, yearOneLine } from './learnText';
 import './Learn.css';
 
-export interface InflationData {
-  on: boolean;
-  inflation_rate: string;
-  savings: {
-    now_cents: number;
-    savings_rate: string;
-    in_a_year_cents: number;
-    buys_like_cents: number;
-  };
-  total: { now_cents: number; buys_like_cents: number };
-  gics: {
-    gic_id: number;
-    at_maturity_cents: number;
-    buys_like_cents: number;
-    maturity_date: string;
-  }[];
-  funds: { fund: string; name: string; year_change_pct: string | null }[];
-}
-
-const Ctx = createContext<{ data: InflationData | null }>({ data: null });
-
-/** Is the inflation view available on this screen? (Its switch is on, and detailed mode.) */
-// eslint-disable-next-line react-refresh/only-export-components
-export function useInflationAvailable(): boolean {
-  const { summary } = useKid();
-  return Boolean(summary.features.inflation) && summary.viewMode === 'detailed';
-}
-
-/** Wraps Home: the toggle's state and, while it's on, the data's figures. */
-export function InflationProvider({ children }: { children: (toggle: ReactNode) => ReactNode }) {
-  const { view, showInflationTip } = useKid();
-  const available = useInflationAvailable();
+export function YearOne() {
+  const { view, summary, showInflationTip } = useKid();
   const [on, setOn] = useState(inflationRemembered);
-  const [data, setData] = useState<InflationData | null>(null);
-
-  useEffect(() => {
-    if (!available || !on) return;
-    let live = true;
-    void demoRead<InflationData>('kid_inflation', view.who).then(({ data: d }) => {
-      if (live && d?.on) setData(d);
-    });
-    return () => {
-      live = false;
-    };
-  }, [available, on, view]);
-
+  const now = useRead<ClassHome>('class_home', view);
+  if (!summary.features.inflation) return null;
   const flip = () => {
     const next = !on;
     setOn(next);
     rememberInflation(next);
     if (next) showInflationTip();
   };
-
   // The tag says what a tap does. aria-pressed tells a screen reader the state, so the tag is
   // hidden from it and the button's name stays the question.
-  const toggle = available ? (
+  return (
     <>
       <button
         type="button"
@@ -77,85 +35,17 @@ export function InflationProvider({ children }: { children: (toggle: ReactNode) 
         onClick={flip}
       >
         <span>
-          <Icon name="prices" size={1} /> {TEXT.whatBuy}
+          <Icon name="prices" size={1} /> {TEXT.reallyWorth}
         </span>{' '}
         <span className="infl__tag" aria-hidden="true">
-          {on ? TEXT.whatBuyHide : TEXT.whatBuyShow}
+          {on ? TEXT.hide : TEXT.show}
         </span>
       </button>
-      {on && <p className="infl__hint">{TEXT.whatBuyHint}</p>}
+      {on && now && (
+        <p className="infl__total">
+          {yearOneLine(now.total, now.yearOne)} <Explain term="Inflation" light />
+        </p>
+      )}
     </>
-  ) : null;
-
-  return (
-    <Ctx.Provider value={{ data: available && on ? data : null }}>{children(toggle)}</Ctx.Provider>
-  );
-}
-
-function Line({ children }: { children: ReactNode }) {
-  return (
-    <p className="infl__line">
-      <Icon name="prices" size={1} /> {children}
-    </p>
-  );
-}
-
-export function SavingsInflation() {
-  const { data } = useContext(Ctx);
-  if (!data) return null;
-  return <SavingsInflationLine data={data} />;
-}
-
-// Its own component so the ? figures load only when the inflation line shows.
-function SavingsInflationLine({ data }: { data: InflationData }) {
-  const { view } = useKid();
-  const help = useRateHelp(view, data.savings.now_cents);
-  return (
-    <Line>
-      {savingsInflation(data.savings, data.inflation_rate)}{' '}
-      <Explain term="Inflation" live={inflationLines(help)} />
-    </Line>
-  );
-}
-
-export function GicInflation({ gicId }: { gicId: number }) {
-  const { data } = useContext(Ctx);
-  const g = data?.gics.find((x) => x.gic_id === gicId);
-  if (!data || !g) return null;
-  return (
-    <Line>
-      {gicInflation(g)} <Explain term="Matures" />
-    </Line>
-  );
-}
-
-/** One card for all the funds owned, not one line per fund. */
-export function FundsInflation() {
-  const { data } = useContext(Ctx);
-  if (!data || data.funds.length === 0) return null;
-  const t = fundsInflation(data.funds, data.inflation_rate);
-  return (
-    <div className="infl__line infl__funds">
-      <p>
-        <Icon name="prices" size={1} /> {t.intro}
-      </p>
-      <ul>
-        {t.lines.map((l) => (
-          <li key={l}>{l}</li>
-        ))}
-      </ul>
-      {t.closing && <p>{t.closing}</p>}
-    </div>
-  );
-}
-
-/** Under the total: the whole thought, never half of one. */
-export function TotalInflation() {
-  const { data } = useContext(Ctx);
-  if (!data) return null;
-  return (
-    <p className="infl__total">
-      <Icon name="prices" size={1} /> {totalInflation(data.total, data.inflation_rate)}
-    </p>
   );
 }

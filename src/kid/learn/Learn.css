@@ -28,32 +28,11 @@
   font-size: 0.875em;
   white-space: nowrap;
 }
-.infl__hint {
-  margin: 0.5rem 0 0;
-  line-height: 1.45;
-}
 .infl__total {
-  margin: 0.5rem 0 0;
+  margin: 0.6rem 0 0;
+  font-weight: 600;
+  font-size: 1.1rem;
   line-height: 1.45;
-}
-.infl__line {
-  margin: 0.25rem 0 0;
-  padding: 0.5rem 0.75rem;
-  border-radius: 8px;
-  background: var(--bb-purple-tint);
-  color: var(--bb-ink);
-  line-height: 1.45;
-}
-/* One card for all the funds. */
-.infl__funds p {
-  margin: 0;
-}
-.infl__funds ul {
-  margin: 0.25rem 0;
-  padding-left: 1.25rem;
-}
-.infl__funds li {
-  overflow-wrap: anywhere;
 }
 
 /* Home's footer and the mode switch */

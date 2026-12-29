@@ -62,7 +62,15 @@ describe('you vs the class', () => {
   });
   it('nobody else’s balance is in what the card is given', () => {
     const keys = Object.keys(classHome(home, 's01', LAST));
-    expect(keys.sort()).toEqual(['average', 'averageMix', 'drop', 'line', 'mix', 'total']);
+    expect(keys.sort()).toEqual([
+      'average',
+      'averageMix',
+      'drop',
+      'line',
+      'mix',
+      'total',
+      'yearOne',
+    ]);
   });
   it('counts the others who sold, once their sales are in', () => {
     expect(classHome(home, 's01', SELL_DAY).drop).toBeNull();

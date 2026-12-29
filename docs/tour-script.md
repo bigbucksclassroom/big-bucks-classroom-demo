@@ -89,5 +89,5 @@ Each line is a button:
 
 - Pick a different plan.
 - Jump to Year 6 and make your own choice.
-- Turn on 'Will my money buy as much next year?'
+- Turn on 'What is my money really worth?'
 - Give feedback (2 minutes), which opens the form in a new tab

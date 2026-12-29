@@ -31,13 +31,7 @@ import { useKidView } from '../kidView';
 import { interestLines, useRateHelp } from '../rateHelp';
 import { ClassCards } from '../class/ClassCards';
 import { MeCard } from '../look/MeCard';
-import {
-  FundsInflation,
-  GicInflation,
-  InflationProvider,
-  SavingsInflation,
-  TotalInflation,
-} from '../learn/Inflation';
+import { YearOne } from '../learn/Inflation';
 import { TEXT as LEARN } from '../learn/learnText';
 import { ModeSwitch } from '../learn/ModeSwitch';
 import { noticeWords } from '../dataWords';
@@ -68,46 +62,41 @@ export default function Home() {
   if (summary.viewMode === 'basic') return <BasicHome data={data} />;
 
   return (
-    <InflationProvider>
-      {(toggle) => (
-        <div className="home" data-tour="home">
-          <section className="hero" aria-labelledby="h-total">
-            <h1 id="h-total" className="hero__label">
-              Total worth <Explain term="Total worth" light />
-            </h1>
-            <Money
-              cents={data.balances.total_worth_cents}
-              updating={data.updating}
-              className="hero__amount"
-            />
-            {toggle}
-            <TotalInflation />
-          </section>
-          <div className="home__top">
-            <Banner data={data} />
-          </div>
-          <MeCard />
-          <ClassCards />
-          <SavingsCard data={data} />
-          <GicCard data={data} />
-          <FundsCard data={data} />
-          <section className="card home__activity" aria-labelledby="h-activity">
-            <div className="card__head">
-              <h2 id="h-activity" className="card__title">
-                Recent activity
-              </h2>
-            </div>
-            <ActivityList rows={data.activity} />
-            {data.activity.length > 0 && (
-              <Link className="btn btn--soft" to={view.to('/history')}>
-                See all
-              </Link>
-            )}
-          </section>
-          <LearnFooter />
+    <div className="home" data-tour="home">
+      <section className="hero" aria-labelledby="h-total">
+        <h1 id="h-total" className="hero__label">
+          Total worth <Explain term="Total worth" light />
+        </h1>
+        <Money
+          cents={data.balances.total_worth_cents}
+          updating={data.updating}
+          className="hero__amount"
+        />
+        <YearOne />
+      </section>
+      <div className="home__top">
+        <Banner data={data} />
+      </div>
+      <MeCard />
+      <ClassCards />
+      <SavingsCard data={data} />
+      <GicCard data={data} />
+      <FundsCard data={data} />
+      <section className="card home__activity" aria-labelledby="h-activity">
+        <div className="card__head">
+          <h2 id="h-activity" className="card__title">
+            Recent activity
+          </h2>
         </div>
-      )}
-    </InflationProvider>
+        <ActivityList rows={data.activity} />
+        {data.activity.length > 0 && (
+          <Link className="btn btn--soft" to={view.to('/history')}>
+            See all
+          </Link>
+        )}
+      </section>
+      <LearnFooter />
+    </div>
   );
 }
 
@@ -320,7 +309,6 @@ function SavingsCard({ data }: { data: HomeData }) {
           </div>
         </dl>
       )}
-      <SavingsInflation />
       {rate && (
         <p className="card__note">
           Earning <strong>{formatRate(rate.rate)}</strong> a year{' '}
@@ -412,7 +400,6 @@ function GicRow({ g, today, updating }: { g: Gic; today: string; updating: boole
             <br />
             Earns {formatCents(g.interest_at_maturity_cents)} at maturity
           </p>
-          <GicInflation gicId={g.gic_id} />
         </>
       )}
     </li>
@@ -475,7 +462,6 @@ function FundsCard({ data }: { data: HomeData }) {
           />
         ))}
       </ul>
-      <FundsInflation />
     </section>
   );
 }

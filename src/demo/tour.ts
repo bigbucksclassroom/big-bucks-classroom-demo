@@ -188,7 +188,7 @@ export const ENDING = {
       to: '/kid?plan=balanced&day=1907',
     },
     {
-      words: "Turn on 'Will my money buy as much next year?'",
+      words: "Turn on 'What is my money really worth?'",
       to: '/kid?plan=balanced&day=400',
       inflation: true,
     },

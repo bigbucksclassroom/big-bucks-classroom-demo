@@ -89,7 +89,7 @@ test('the other two ways on from the end', async ({ page }) => {
     'aria-pressed',
     'true',
   );
-  await expect(page.locator('.infl__line').first()).toBeVisible();
+  await expect(page.locator('.infl__total')).toBeVisible();
 });
 
 test('closing the tour clears its quiz, choice and board', async ({ page }) => {
@@ -221,7 +221,7 @@ test('tips: the drop’s, the choice’s and the inflation switch’s', async ({
   await expect(page.locator('[data-tour="drop-choice"]')).toBeVisible();
   await expect(tip(page)).toHaveCount(0);
   await page.locator('[data-tour="inflation-switch"]').click();
-  await expect(page.locator('.infl__line').first()).toBeVisible();
+  await expect(page.locator('.infl__total')).toBeVisible();
   await expect(tip(page)).toHaveCount(0);
   await page.locator('[data-tour="inflation-switch"]').click();
   await page.getByRole('button', { name: DEMO_TEXT.hold, exact: true }).click();
@@ -231,6 +231,11 @@ test('tips: the drop’s, the choice’s and the inflation switch’s', async ({
   await expect(tip(page)).toHaveCount(0);
   await page.locator('[data-tour="inflation-switch"]').click();
   await expect(tip(page)).toContainText('around 2% a year');
+  // One line, on the total, and none on the cards.
+  await expect(page.locator('.hero')).toContainText(
+    /Your \$1,\d{3}\.\d\d buys what \$(1,\d{3}|\d{3})\.\d\d bought in Year 1\./,
+  );
+  await expect(page.getByText('bought in Year 1')).toHaveCount(1);
   await tip(page).getByRole('button', { name: DEMO_TEXT.tipMore }).click();
   await expect(tip(page).getByRole('row')).toHaveCount(7);
   await expect(tip(page).getByRole('row', { name: '2% $98.04 $82.03' })).toBeVisible();

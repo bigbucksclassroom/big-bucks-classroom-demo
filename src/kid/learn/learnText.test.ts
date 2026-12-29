@@ -2,17 +2,13 @@
 import { describe, expect, it } from 'vitest';
 import { visibleTabs } from '../graphs/graphData';
 import {
-  fundsInflation,
-  gicInflation,
   gicsGrowing,
   interestNote,
   readyOn,
-  savingsInflation,
   startLine,
   statementName,
   TEXT,
-  totalInflation,
-  totalInflationNote,
+  yearOneLine,
 } from './learnText';
 
 describe('what-if wording teaches, never scolds', () => {
@@ -85,157 +81,18 @@ describe('statements', () => {
   });
 });
 
-describe('the inflation view', () => {
-  it('words savings gently, from the data’s figures', () => {
-    expect(
-      savingsInflation(
-        { now_cents: 18367, savings_rate: '2.000', in_a_year_cents: 18738, buys_like_cents: 18370 },
-        '2.0',
-      ),
-    ).toBe(
-      "In a year, at today's 2.0% savings rate, your $183.67 would grow to about $187.38. Prices usually go up too, about 2.0% a year right now, so it would buy about what $183.70 buys today.",
+describe('what the money is really worth', () => {
+  it('is one line, from the data’s two figures', () => {
+    expect(yearOneLine(124000, 105000)).toBe(
+      'Your $1,240.00 buys what $1,050.00 bought in Year 1.',
     );
   });
-  it('writes rates the same way as everywhere else: "1.0%", never "1%"', () => {
-    const line = savingsInflation(
-      { now_cents: 7511, savings_rate: '1.000', in_a_year_cents: 7595, buys_like_cents: 7446 },
-      '2.0',
-    );
-    expect(line).toContain("at today's 1.0% savings rate");
-    expect(line).toContain('about 2.0% a year right now');
-    expect(line).not.toMatch(/\b1%|\b2%/);
-  });
-  it('words a GIC to when it matures', () => {
-    expect(
-      gicInflation({
-        at_maturity_cents: 10075,
-        buys_like_cents: 10030,
-        maturity_date: '2118-01-10',
-      }),
-    ).toBe(
-      'When it matures on Year 4, Month 1, day 10, it pays $100.75. With prices going up meanwhile, that buys about what $100.30 buys today.',
-    );
-  });
-  // One card for the funds, with a closing line that's only ever true.
-  const big = { fund: 'big', name: 'Big Companies' };
-  const tech = { fund: 'tech', name: 'Tech' };
-  const canada = { fund: 'canada', name: 'Canada' };
-  it('one card: the intro, a line per fund to one decimal, all three ahead of prices', () => {
-    expect(
-      fundsInflation(
-        [
-          { ...big, year_change_pct: '8.69' },
-          { ...tech, year_change_pct: '8.94' },
-          { ...canada, year_change_pct: '17.40' },
-        ],
-        '2.0',
-      ),
-    ).toEqual({
-      intro: "Funds don't have a set rate. They go up and down. Over the past year:",
-      lines: ['Big Companies Fund: up 8.7%', 'Tech Fund: up 8.9%', 'Canada Fund: up 17.4%'],
-      closing: 'All 3 grew more than prices did (about 2.0%).',
-    });
-  });
-  it('never claims they all beat prices when one grew less or went down', () => {
-    const t = fundsInflation(
-      [
-        { ...big, year_change_pct: '1.20' },
-        { ...tech, year_change_pct: '-4.06' },
-        { ...canada, year_change_pct: '9.00' },
-      ],
-      '2.0',
-    );
-    expect(t.lines).toEqual([
-      'Big Companies Fund: up 1.2%',
-      'Tech Fund: down 4.1%',
-      'Canada Fund: up 9.0%',
+  it('the switch asks a question, and says what a tap does', () => {
+    expect([TEXT.reallyWorth, TEXT.show, TEXT.hide]).toEqual([
+      'What is my money really worth?',
+      'Show',
+      'Hide',
     ]);
-    expect(t.closing).toBe(
-      'The Canada Fund grew more than prices did (about 2.0%). The Big Companies Fund grew less than prices did (about 2.0%), so it buys a little less than a year ago. The Tech Fund went down, so it buys less than a year ago.',
-    );
-    expect(t.closing).not.toMatch(/\ball\b|both/i);
-  });
-  it('compares at the one decimal shown, says "both" for two, and "it" for one', () => {
-    // 2.04% shows as 2.0%, the same as prices: "about as much", not "more".
-    expect(fundsInflation([{ ...big, year_change_pct: '2.04' }], '2.0').closing).toBe(
-      'The Big Companies Fund grew about as much as prices did (about 2.0%).',
-    );
-    expect(
-      fundsInflation(
-        [
-          { ...big, year_change_pct: '5' },
-          { ...canada, year_change_pct: '6' },
-        ],
-        '2.0',
-      ).closing,
-    ).toBe('Both grew more than prices did (about 2.0%).');
-    expect(fundsInflation([{ ...canada, year_change_pct: '6' }], '2.0').closing).toBe(
-      'It grew more than prices did (about 2.0%).',
-    );
-    // Two funds below prices: "they buy".
-    expect(
-      fundsInflation(
-        [
-          { ...big, year_change_pct: '-1' },
-          { ...canada, year_change_pct: '-2' },
-        ],
-        '2.0',
-      ).closing,
-    ).toBe(
-      'The Big Companies Fund and the Canada Fund went down, so they buy less than a year ago.',
-    );
-  });
-  it('a fund without a year of prices is listed, and left out of the comparison', () => {
-    const t = fundsInflation(
-      [
-        { ...big, year_change_pct: null },
-        { ...canada, year_change_pct: '9' },
-      ],
-      '2.0',
-    );
-    expect(t.lines[0]).toBe('Big Companies Fund: not a full year of prices yet');
-    expect(t.closing).toBe('It grew more than prices did (about 2.0%).');
-    expect(fundsInflation([{ ...big, year_change_pct: null }], '2.0').closing).toBeNull();
-  });
-  it('the Total card has the whole thought, never half of one', () => {
-    expect(totalInflationNote('2.0')).toBe(
-      "Prices usually go up a little each year (about 2.0% right now), so the same money buys a bit less later. That's normal. It's one reason people use GICs and funds too.",
-    );
-    expect(totalInflationNote('2.5')).toContain('about 2.5% right now');
-  });
-  it('the Total card uses the student’s own figures', () => {
-    expect(totalInflation({ now_cents: 9518, buys_like_cents: 9331 }, '2.0')).toBe(
-      "Prices go up about 2.0% a year, so if it didn't grow at all, next year your $95.18 would buy about what $93.31 buys today. To keep up, your money has to grow as fast as prices do.",
-    );
-    expect(totalInflation({ now_cents: '123456', buys_like_cents: '121035' }, '2.0')).toContain(
-      'your $1,234.56 would buy about what $1,210.35 buys today',
-    );
-    // Nothing at all yet: the general note, not "$0.00 would buy about what $0.00 buys".
-    expect(totalInflation({ now_cents: 0, buys_like_cents: 0 }, '2.0')).toBe(
-      totalInflationNote('2.0'),
-    );
-  });
-  it('the switch asks a question, says what a tap does, and explains the extra lines', () => {
-    expect(TEXT.whatBuy).toBe('Will my money buy as much next year?');
-    expect([TEXT.whatBuyShow, TEXT.whatBuyHide]).toEqual(['Show', 'Hide']);
-    expect(TEXT.whatBuyHint).toBe(
-      'The highlighted lines on each card show what your money could buy later on. Tap again to hide them.',
-    );
-  });
-  it('is never scary', () => {
-    const words = [
-      totalInflationNote('2.0'),
-      totalInflation({ now_cents: 9518, buys_like_cents: 9331 }, '2.0'),
-      TEXT.whatBuyHint,
-      fundsInflation([{ ...big, year_change_pct: '-3' }], '2.0').closing,
-      savingsInflation(
-        { now_cents: 1, savings_rate: 1, in_a_year_cents: 1, buys_like_cents: 1 },
-        '2',
-      ),
-    ]
-      .join(' ')
-      .toLowerCase();
-    for (const w of ['losing', 'lose', 'shrink', 'danger', 'bad']) expect(words).not.toContain(w);
   });
 });
 

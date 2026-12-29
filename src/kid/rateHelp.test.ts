@@ -1,7 +1,7 @@
 // The ?s beside a live rate use that rate and the student's own figures, and a special
 // says its last day.
 import { describe, expect, it } from 'vitest';
-import { inflationLines, interestLines, shortAmount, type RateHelp } from './rateHelp';
+import { interestLines, shortAmount, type RateHelp } from './rateHelp';
 
 const help: RateHelp = {
   today: '2117-10-27',
@@ -56,63 +56,6 @@ describe('the Interest rate ?', () => {
   it('leaves out the own-figure line when nothing is saved, and says nothing before it loads', () => {
     expect(interestLines({ ...help, year_cents: null })).toHaveLength(1);
     expect(interestLines(null)).toEqual([]);
-  });
-});
-
-describe('the Inflation ?', () => {
-  it('says what the inflation rate means for $100, then what the savings would need', () => {
-    expect(inflationLines(help)).toEqual([
-      'At 2.0% a year, something that costs $100 now costs $102 next year.',
-      'Your $95.00 in savings would need to grow to $96.90 to buy the same things.',
-    ]);
-  });
-  it('leaves out the own-figure line when nothing is saved', () => {
-    expect(inflationLines({ ...help, need_cents: null })).toHaveLength(1);
-  });
-  const example = {
-    ...help,
-    balance_cents: '7511',
-    need_cents: '7662',
-    year_total_cents: '7595',
-    gap_cents: '67',
-  };
-  it('ends with where the savings get to and how far behind prices', () => {
-    expect(inflationLines(example)).toEqual([
-      'At 2.0% a year, something that costs $100 now costs $102 next year.',
-      'Your $75.11 in savings would need to grow to $76.62 to buy the same things.',
-      'At 1.0%, your savings grow to about $75.95, about 67¢ behind prices.',
-    ]);
-  });
-  it('says ahead or keeping up when the rate beats prices or matches them', () => {
-    expect(
-      inflationLines({
-        ...example,
-        savings_rate: '3.000',
-        year_total_cents: '7746',
-        gap_cents: '-84',
-      })[2],
-    ).toBe('At 3.0%, your savings grow to about $77.46, about 84¢ ahead of prices.');
-    expect(
-      inflationLines({
-        ...example,
-        savings_rate: '2.000',
-        year_total_cents: '7662',
-        gap_cents: '0',
-      })[2],
-    ).toBe('At 2.0%, your savings grow to about $76.62, keeping up with prices.');
-    expect(
-      inflationLines({
-        ...example,
-        savings_rate: '0',
-        year_total_cents: '7511',
-        gap_cents: '151',
-      })[2],
-    ).toBe('At 0.0%, your savings stay at $75.11, about $1.51 behind prices.');
-  });
-  it('has no gap line when nothing is saved', () => {
-    expect(
-      inflationLines({ ...example, need_cents: null, year_total_cents: null, gap_cents: null }),
-    ).toHaveLength(1);
   });
 });
 

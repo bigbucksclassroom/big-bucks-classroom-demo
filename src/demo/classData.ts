@@ -21,6 +21,8 @@ export interface HomeFile {
 
 export interface ClassHome {
   total: number;
+  /** What it buys, in Year 1, Month 1 money. */
+  yearOne: number;
   average: number;
   mix: Mix;
   averageMix: Mix;
@@ -35,6 +37,7 @@ export function classHome(f: HomeFile, id: string, day: number): ClassHome {
   if (i < 0 || !mine) throw new Error(`No class figures for ${id} on day ${day}`);
   return {
     total: mine.total[i],
+    yearOne: mine.year_one[i],
     average: f.average.total[i],
     mix: mine.mix[i],
     averageMix: f.average.mix[i],

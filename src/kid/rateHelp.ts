@@ -1,4 +1,4 @@
-// The live lines in the "Interest rate" and "Inflation" ?s beside the savings card.
+// The live lines in the "Interest rate" ? on the savings card.
 // Every figure comes from the data (kid_rate_help); these only put words around them.
 
 import { useEffect, useState } from 'react';
@@ -54,34 +54,6 @@ export function interestLines(h: RateHelp | null): string[] {
     lines.push(
       `Your ${formatCents(h.balance_cents)} would earn about ${shortAmount(h.year_cents)} in a year.`,
     );
-  return lines;
-}
-
-/** The Inflation ?: the plain meaning of the inflation rate, then what the savings would need. */
-export function inflationLines(h: RateHelp | null): string[] {
-  if (!h) return [];
-  const lines = [
-    `At ${formatRate(h.inflation_rate)} a year, something that costs $100 now costs ${h.infl_exact ? '' : 'about '}${shortAmount(h.infl_100_cents)} next year.`,
-  ];
-  if (h.need_cents !== null)
-    lines.push(
-      `Your ${formatCents(h.balance_cents)} in savings would need to grow to ${formatCents(h.need_cents)} to buy the same things.`,
-    );
-  // Where the savings get to in a year, and how that compares with prices.
-  if (h.year_total_cents != null && h.gap_cents != null) {
-    const gap = toCents(h.gap_cents);
-    const grows =
-      toCents(h.year_total_cents) > toCents(h.balance_cents)
-        ? `your savings grow to about ${formatCents(h.year_total_cents)}`
-        : `your savings stay at ${formatCents(h.year_total_cents)}`;
-    const compare =
-      gap > 0n
-        ? `about ${shortAmount(gap)} behind prices`
-        : gap < 0n
-          ? `about ${shortAmount(-gap)} ahead of prices`
-          : 'keeping up with prices';
-    lines.push(`At ${formatRate(h.savings_rate)}, ${grows}, ${compare}.`);
-  }
   return lines;
 }
 
