@@ -29,6 +29,7 @@ export const DEMO_TEXT = {
   tipClose: 'Close this tip',
   tipsSoFar: 'Tips so far',
   source: 'Source',
+  inflationTable: 'What $100 buys later, by inflation',
 
   soonTitle: 'What should Big Bucks Classroom teach next?',
   soonIntro: 'These are ideas, not promises. Tell us which one would help your class most.',

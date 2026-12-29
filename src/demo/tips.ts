@@ -10,6 +10,8 @@ export interface Tip {
   moment: string;
   tip: string;
   more?: string;
+  /** Figures to go with it. The first of each row names it. */
+  table?: { heads: string[]; rows: string[][] };
   sources: { name: string; url?: string }[];
 }
 export interface DayTip extends Tip {

@@ -194,7 +194,7 @@ test('tips: one at a time, at the right moments, and not too often', async ({ pa
   await page.goto('./kid?plan=balanced&day=1');
   await expect(tip(page)).toContainText('protected up to $100,000');
   await page.getByRole('button', { name: DEMO_TEXT.tipMore }).click();
-  await expect(tip(page)).toContainText('CDIC) protects savings');
+  await expect(tip(page)).toContainText('separate buckets');
   await page.getByRole('button', { name: DEMO_TEXT.tipClose }).click();
   await expect(tip(page)).toHaveCount(0);
   await expect(page.locator('.kid__main')).toBeFocused();
@@ -231,6 +231,9 @@ test('tips: the drop’s, the choice’s and the inflation switch’s', async ({
   await expect(tip(page)).toHaveCount(0);
   await page.locator('[data-tour="inflation-switch"]').click();
   await expect(tip(page)).toContainText('around 2% a year');
+  await tip(page).getByRole('button', { name: DEMO_TEXT.tipMore }).click();
+  await expect(tip(page).getByRole('row')).toHaveCount(7);
+  await expect(tip(page).getByRole('row', { name: '2% $98.04 $82.03' })).toBeVisible();
   await page.goto('./kid/reveal?plan=funds&day=3654&choice=hold');
   await expect(page.locator('.reveal__real')).toContainText('From late 2007 to early 2009');
   await expect(tip(page)).toHaveCount(0);

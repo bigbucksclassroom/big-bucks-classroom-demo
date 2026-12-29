@@ -88,10 +88,10 @@ describe('the tips', () => {
     // Year 6: each fund's fall from its high to its lowest close.
     const falls = Object.values(prices().funds).map(({ days, closes }) => {
       const upTo = closes.slice(0, days.indexOf(1908) + 1);
-      return Math.round((1 - upTo.at(-1)! / Math.max(...upTo)) * 100);
+      return (1 - upTo.at(-1)! / Math.max(...upTo)) * 100;
     });
-    expect([Math.min(...falls), Math.max(...falls)]).toEqual([36, 37]);
-    expect(more('fund_risk')).toContain('funds fall 36% to 37% in a few weeks');
+    for (const f of falls) expect(Math.abs(f - 36)).toBeLessThan(1);
+    expect(more('fund_risk')).toContain('funds fell about 36% in a few weeks');
     // Year 8: savings from 0.25% to 3.5%.
     const rates = market().reads.current_rates as [number, { vehicle: string; rate: number }[]][];
     const savings = (day: number) =>
@@ -101,7 +101,7 @@ describe('the tips', () => {
         .find((r) => r.vehicle === 'savings')!.rate;
     expect([savings(1), savings(2557), savings(2922)]).toEqual([0.5, 0.25, 3.5]);
     expect(more('rates_rise')).toContain(
-      'In Year 8 of this demo, the savings rate rises from 0.25% to 3.5%.',
+      'In Year 8 of this demo, the savings rate rose from 0.25% to 3.5%.',
     );
     // Big Companies pays 1.8% a year, in four parts.
     const paid = history('s01').activity.filter(
@@ -116,7 +116,6 @@ describe('the tips', () => {
     );
     expect(500 * 0.018).toBeCloseTo(9);
     expect((300 * 100 * 0.005) / 365).toBeCloseTo(0.4, 1);
-    expect(1.02 ** 10 * 100).toBeCloseTo(122, 0);
   });
   it('“Tell me more” adds to the short line, and never repeats a sentence of it', () => {
     const { tips } = readData<{ tips: { tip: string; more?: string }[] }>('reveal.json');
@@ -125,9 +124,20 @@ describe('the tips', () => {
       for (const s of t.tip.split(/(?<=\.) /)) expect(t.more).not.toContain(s);
     }
   });
+  it('the inflation table: $100 ÷ (1 + rate)^years, to the cent', () => {
+    const buys = (rate: number, years: number) =>
+      `$${(100 / (1 + rate / 100) ** years).toFixed(2)}`;
+    expect(INFLATION_TIP.table!.rows).toEqual(
+      [0, 1, 2, 3, 4, 5].map((r) => [`${r}%`, buys(r, 1), buys(r, 10)]),
+    );
+    expect(INFLATION_TIP.table!.rows[2]).toEqual(['2%', '$98.04', '$82.03']);
+  });
   it('the compound interest and Rule of 72 figures are right', () => {
     expect(Math.round(1000 * 1.05 ** 10)).toBe(1629);
-    expect(72 / 6).toBe(12);
+    const more = (id: string) => DAY_TIPS.find((t) => t.id === id)!.more!;
+    expect(more('gic_renewed')).toContain('gives about $629 instead. The extra $129');
+    expect([72 / 6, 72 / 3, 72 / 9, 72 / 20]).toEqual([12, 24, 8, 3.6]);
+    expect(more('rule_of_72')).toContain('at 3%, about 24 years; at 9%, about 8.');
     expect(Math.log(2) / Math.log(1.06)).toBeCloseTo(12, 0);
   });
 });

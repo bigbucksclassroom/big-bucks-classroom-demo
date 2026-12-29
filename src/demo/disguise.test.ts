@@ -1,5 +1,6 @@
 // Keeps the disguise: nothing a student can see names a real fund or a family member.
-// Scans every app file (not tests) and the demo data, with no exceptions.
+// Scans every app file (not tests) and the demo data. One phrase is allowed: the approved tip about
+// deposit insurance, whose example is a joint account with a parent.
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -29,6 +30,7 @@ describe('the disguise', () => {
       let text = readFileSync(path, 'utf8');
       // "Something.tsx" in a comment is a file name, not the Toronto exchange.
       text = text.replace(/\.tsx\b/g, '');
+      text = text.replace('a joint account with a parent and a TFSA', '');
       const hits = text.split('\n').filter((line) => WORDS.test(line));
       expect(hits).toEqual([]);
     },

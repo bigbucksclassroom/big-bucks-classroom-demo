@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { DataTable } from '../../components/DataTable';
 import { Icon } from '../../components/Icon';
 import { DEMO_TEXT } from '../../demo/demoText';
 import type { Tip } from '../../demo/tips';
@@ -12,6 +13,13 @@ export function TipMore({ tip }: { tip: Tip }) {
   return (
     <>
       {tip.more && <p>{tip.more}</p>}
+      {tip.table && (
+        <DataTable
+          name={DEMO_TEXT.inflationTable}
+          heads={tip.table.heads}
+          rows={tip.table.rows.map((cells) => ({ key: cells[0], cells }))}
+        />
+      )}
       <p className="tip__source">
         {DEMO_TEXT.source}:{' '}
         {tip.sources.map((s, i) => (

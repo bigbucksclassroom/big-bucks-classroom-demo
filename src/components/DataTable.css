@@ -1,0 +1,71 @@
+.table {
+  container-type: inline-size;
+  min-width: 0;
+}
+.table table {
+  width: 100%;
+  border-collapse: collapse;
+  line-height: 1.4;
+}
+.table th,
+.table td {
+  padding: 0.45rem 0.6rem;
+  border-bottom: 1px solid var(--bb-line);
+  text-align: left;
+  vertical-align: top;
+  font-variant-numeric: tabular-nums;
+}
+.table thead th {
+  background: var(--bb-purple-tint);
+  font-weight: 600;
+}
+.table__head {
+  display: none;
+}
+/* Too narrow for columns: a row is a list, with each column's name beside its figure. */
+@container (max-width: 19rem) {
+  .table:not(.table--wordy) :is(table, tbody, tr, th, td) {
+    display: block;
+  }
+  .table:not(.table--wordy) thead {
+    display: none;
+  }
+  .table:not(.table--wordy) tbody :is(th, td) {
+    padding: 0.2rem 0;
+    border: 0;
+  }
+  .table:not(.table--wordy) tr {
+    padding: 0.35rem 0;
+    border-bottom: 1px solid var(--bb-line);
+  }
+  .table:not(.table--wordy) .table__head {
+    display: inline;
+    margin-right: 0.5rem;
+    color: var(--bb-ink-soft);
+  }
+  .table:not(.table--wordy) .table__head::after {
+    content: ':';
+  }
+}
+@container (max-width: 34rem) {
+  .table--wordy :is(table, tbody, tr, th, td) {
+    display: block;
+  }
+  .table--wordy thead {
+    display: none;
+  }
+  .table--wordy tbody :is(th, td) {
+    padding: 0.2rem 0;
+    border: 0;
+  }
+  .table--wordy tr {
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--bb-line);
+  }
+  .table--wordy .table__head {
+    display: block;
+    color: var(--bb-ink-soft);
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+}
