@@ -190,20 +190,21 @@ export function TourGuide() {
         )}
         {done && (
           <div className="tour__tries">
-            {ENDING.tries.map((t) => (
-              <button
-                key={t.words}
-                type="button"
-                className="btn btn--soft"
-                onClick={() => {
-                  if ('inflation' in t) rememberInflation(true);
-                  go(t.to);
-                }}
-              >
-                {t.words}
-              </button>
-            ))}
+            <button
+              type="button"
+              className="btn"
+              onClick={() => {
+                // As it was before anybody pressed anything.
+                rememberInflation(false);
+                go(ENDING.start.to);
+              }}
+            >
+              {ENDING.start.words}
+            </button>
             <FeedbackLink className="btn">{ENDING.feedback}</FeedbackLink>
+            <button type="button" className="tour__skip" onClick={() => go(ENDING.jump.to)}>
+              {ENDING.jump.words}
+            </button>
           </div>
         )}
         <div className="tour__go">
@@ -213,7 +214,7 @@ export function TourGuide() {
           {i !== 0 && (
             <button
               type="button"
-              className="btn btn--soft btn--small"
+              className={done ? 'tour__skip tour__skip--end' : 'btn btn--soft btn--small'}
               onClick={() => go(tourAt(STEPS.at(done ? -1 : i - 1)!.id))}
             >
               {TOUR_TEXT.back}

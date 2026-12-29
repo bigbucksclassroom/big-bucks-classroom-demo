@@ -191,19 +191,10 @@ export const STEP_COUNT = STEPS.at(-1)!.n;
 export const DONE = 'done';
 export const ENDING = {
   title: 'Now try it yourself',
-  feedback: 'Give feedback (2 minutes)',
-  tries: [
-    { words: 'Pick a different plan.', to: '/plans' },
-    {
-      words: 'Jump to Year 6 and make your own choice.',
-      to: '/kid?plan=balanced&day=1907',
-    },
-    {
-      words: "Turn on 'What is my money really worth?'",
-      to: '/kid?plan=balanced&day=400',
-      inflation: true,
-    },
-  ],
+  /** From the very beginning: the quiz, with nothing carried over from the tour. */
+  start: { words: 'Try it yourself', to: '/quiz' },
+  feedback: 'Give feedback (3 minutes)',
+  jump: { words: 'Jump to Year 6 and make your own choice', to: '/kid?plan=balanced&day=1907' },
 } as const;
 
 export const TOUR_TEXT = {

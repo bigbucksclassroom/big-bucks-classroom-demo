@@ -87,9 +87,9 @@ These are the topics we could build next. Which would help your class most? Tap 
 
 ## The ending: Now try it yourself
 
-Each line is a button:
+Two large buttons:
 
-- Pick a different plan.
-- Jump to Year 6 and make your own choice.
-- Turn on 'What is my money really worth?'
-- Give feedback (2 minutes), which opens the form in a new tab
+- Try it yourself, which opens the quiz with nothing carried over
+- Give feedback (3 minutes), which opens the form in a new tab
+
+Then small links: Jump to Year 6 and make your own choice, Close the tour and Back.

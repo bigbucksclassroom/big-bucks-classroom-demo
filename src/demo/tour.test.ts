@@ -3,7 +3,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { market } from '../test/data';
 import { dayFromAddress } from './plans';
-import { afterTour, ENDING, STEP_COUNT, STEPS, TOUR, tourAt, tourFrom } from './tour';
+import { afterTour, ENDING, STEP_COUNT, STEPS, TOUR, tourAt, tourFrom, TOUR_TEXT } from './tour';
 
 const DOC = 'docs/tour-script.md';
 /** Run with WRITE_TOUR=1 to write the file again after changing the words. */
@@ -23,10 +23,12 @@ Linked to Alberta's draft grades 7–9 curriculum (piloting 2026/27).
 ${steps.join('\n')}
 ## The ending: ${ENDING.title}
 
-Each line is a button:
+Two large buttons:
 
-${ENDING.tries.map((t) => `- ${t.words}`).join('\n')}
+- ${ENDING.start.words}, which opens the quiz with nothing carried over
 - ${ENDING.feedback}, which opens the form in a new tab
+
+Then small links: ${ENDING.jump.words}, ${TOUR_TEXT.finish} and ${TOUR_TEXT.back}.
 `;
 }
 
@@ -53,7 +55,7 @@ describe('the walkthrough', () => {
     expect(afterTour('/kid', '?plan=balanced&day=2003&choice=hold&tour=9b')).toBe(
       '/kid?plan=balanced&day=2003',
     );
-    for (const t of ENDING.tries) expect(t.to).not.toMatch(/quiz=|choice=|tips=/);
+    for (const t of [ENDING.start, ENDING.jump]) expect(t.to).not.toMatch(/quiz=|choice=|tips=/);
   });
   it(`matches ${DOC}`, () => {
     if (process.env.WRITE_TOUR) writeFileSync(DOC, script());

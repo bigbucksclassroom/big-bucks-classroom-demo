@@ -72,6 +72,9 @@
   padding-bottom: 0.9rem;
   background: var(--bb-white);
 }
+.tour__skip.tour__skip--end {
+  margin-right: 0;
+}
 .tour__link {
   display: inline-block;
   padding: 0.7rem 0;

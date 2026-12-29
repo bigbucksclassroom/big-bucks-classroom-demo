@@ -68,7 +68,7 @@ test('the whole tour, from the welcome screen to the end', async ({ page, contex
     'href',
     FEEDBACK_URL,
   );
-  await press(page, ENDING.tries[1].words);
+  await press(page, ENDING.jump.words);
   await expect(bubble(page)).toHaveCount(0);
   await expect(page.locator('[data-tour="drop-choice"]')).toBeVisible();
   // None of the tour's own answers come along.
@@ -79,17 +79,31 @@ test('the whole tour, from the welcome screen to the end', async ({ page, contex
   expect(errors).toEqual([]);
 });
 
-test('the other two ways on from the end', async ({ page }) => {
+test('Try it yourself starts from the very beginning, with nothing carried over', async ({
+  page,
+}) => {
+  await page.goto('./kid?plan=balanced&day=400');
+  await page.locator('[data-tour="inflation-switch"]').click();
+  await expect(page.locator('.infl__total')).toBeVisible();
   await page.goto(`.${tourAt(DONE)}`);
-  await press(page, ENDING.tries[0].words);
-  await expect(page.locator('.plan')).toHaveCount(3);
-  await page.goto(`.${tourAt(DONE)}`);
-  await press(page, ENDING.tries[2].words);
+  // Two large buttons; the rest are small links.
+  await expect(bubble(page).locator('.btn')).toHaveText([
+    ENDING.start.words,
+    new RegExp(`^${ENDING.feedback.replace(/[()]/g, '\\$&')}`),
+  ]);
+  await expect(bubble(page).locator('.tour__skip')).toHaveText([
+    ENDING.jump.words,
+    TOUR_TEXT.finish,
+    TOUR_TEXT.back,
+  ]);
+  await press(page, ENDING.start.words);
+  await expect(page).toHaveURL(/\/quiz$/);
+  await expect(page.locator('input:checked')).toHaveCount(0);
+  await page.goto('./kid?plan=balanced&day=400');
   await expect(page.locator('[data-tour="inflation-switch"]')).toHaveAttribute(
     'aria-pressed',
-    'true',
+    'false',
   );
-  await expect(page.locator('.infl__total')).toBeVisible();
 });
 
 test('closing the tour clears its quiz and choice', async ({ page }) => {
