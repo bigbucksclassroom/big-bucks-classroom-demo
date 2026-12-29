@@ -3,7 +3,7 @@
 An early, front-end-only demo for grades 7–9 classrooms. The class, students and prices are
 all made up. Prices are illustrative, not actual market data. Nothing here is financial advice.
 
-- Live demo: https://jarrettwd.github.io/big-bucks-classroom-demo/
+- Live demo: https://bigbucksclassroom.github.io/big-bucks-classroom-demo/
 - Run it on your computer: `npm install`, then `npm run dev`, then open
   http://127.0.0.1:5173/big-bucks-classroom-demo/
 
@@ -79,4 +79,4 @@ Actions → Deploy to GitHub Pages → Run workflow.
 
 ## Copyright
 
-© 2026 Jarrett Deschamps. All rights reserved. This is a demo; the code and content may not be reused without permission.
+© 2026 Big Bucks Classroom. All rights reserved. This is a demo; the code and content may not be reused without permission.

@@ -19,6 +19,8 @@ The plan is [milestone-7-spec.md](milestone-7-spec.md). The figures come from th
 
 Good to know:
 
+- The "First fund buy (risk)" text in the spec's table was replaced after review: it shows in Year 1, and
+  named the Year 6 drop. A test now keeps every tip before Year 6, Month 3 from giving that away.
 - A student's group on the class graph is their **closest plan**: the ready-made plan their own mix is
   most like (Saver 8, Balanced 12, All in funds 5).
 - In a group with an even number of students, the middle student is the lower of the two in the middle.

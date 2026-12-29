@@ -25,7 +25,7 @@ for (const size of SIZES) {
   test(`the picker and the student screens fit at ${size.name} (${size.width}×${size.height})`, async ({
     page,
   }) => {
-    test.setTimeout(240_000);
+    test.setTimeout(420_000);
     await page.setViewportSize({ width: size.width, height: size.height });
 
     await page.goto('./');

@@ -1,6 +1,8 @@
 // The tips: on the right days, one at a time, and never too often.
 import { describe, expect, it } from 'vitest';
+import { FIRST_DATE, formatDay } from '../lib/classTime';
 import { market, history, prices, readData } from '../test/data';
+import { dateOf } from './rebuild';
 import { PLANS, SELL_DAY } from './plans';
 import { classTips, DAY_TIPS, INFLATION_TIP, STAYS, tipNow, tipsSoFar } from './tips';
 
@@ -83,6 +85,23 @@ describe('the tips', () => {
     expect(tips).toHaveLength(2);
     for (const t of tips) expect(words(t)).toMatch(/\b20\d\d\b/);
   });
+  it('before Year 6, Month 3, none gives away when the drop comes', () => {
+    const cut = market().days.find((d) =>
+      formatDay(dateOf(FIRST_DATE, d)).startsWith('Year 6, Month 3,'),
+    )!;
+    const early = DAY_TIPS.filter((t) => t.day < cut);
+    expect(ids(early)).toContain('fund_risk');
+    expect(early.at(-1)!.id).toBe('big_drop');
+    // The inflation tip can show on any day.
+    for (const t of [...early, INFLATION_TIP]) {
+      const words = `${t.tip} ${t.more}`;
+      expect(words, t.id).not.toMatch(/\bYears? \d/i);
+      expect(words, t.id).not.toMatch(/\b(the|this|next|coming) (big |market )?drop\b/i);
+      expect(words, t.id).not.toMatch(
+        /\bdrops? (is |are )?(in|on|at|by|near|before|after|coming)\b.*\b(year|month|day) \d/i,
+      );
+    }
+  });
   it('the figures about this demo match its data', () => {
     const more = (id: string) => DAY_TIPS.find((t) => t.id === id)!.more!;
     // Year 6: each fund's fall from its high to its lowest close.
@@ -90,8 +109,11 @@ describe('the tips', () => {
       const upTo = closes.slice(0, days.indexOf(1908) + 1);
       return (1 - upTo.at(-1)! / Math.max(...upTo)) * 100;
     });
+    // "Drops of a third in a few weeks": it happens here too, but the tip doesn't say when.
     for (const f of falls) expect(Math.abs(f - 36)).toBeLessThan(1);
-    expect(more('fund_risk')).toContain('funds fell about 36% in a few weeks');
+    expect(more('fund_risk')).toBe(
+      "Fund prices can fall fast. Drops of a third in a few weeks have happened before, while savings and GICs don't fall at all. Ask yourself: if this money dropped by a third tomorrow, would you need it soon?",
+    );
     // Year 8: savings from 0.25% to 3.5%.
     const rates = market().reads.current_rates as [number, { vehicle: string; rate: number }[]][];
     const savings = (day: number) =>
