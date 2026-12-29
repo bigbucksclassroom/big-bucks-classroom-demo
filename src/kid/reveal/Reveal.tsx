@@ -5,6 +5,7 @@
 import { useEffect, useState } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { DataTable } from '../../components/DataTable';
+import { BeforeYouGo } from '../../demo/BeforeYouGo';
 import { LAST, type Paths } from '../../demo/classData';
 import {
   demoRead,
@@ -173,6 +174,8 @@ export default function Reveal() {
         </h2>
         <p className="reveal__ask">{DEMO_TEXT.luckAsk}</p>
       </section>
+
+      <BeforeYouGo />
     </div>
   );
 }

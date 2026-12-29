@@ -1,5 +1,5 @@
 // The DEMO banner: on every screen, with no way to close it. Tapping it opens the welcome screen.
-// Beside it, the menu.
+// Beside it, a small feedback link on the teacher's screens, and the menu.
 
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
@@ -7,10 +7,13 @@ import { Icon } from '../components/Icon';
 import { SmallLogo } from '../components/Logo';
 import { DEMO_TEXT } from './demoText';
 import { FeedbackLink } from './FeedbackLink';
-import { tourAt } from './tour';
+import { tourAt, tourFrom } from './tour';
 import './demo.css';
 
 export function DemoBanner() {
+  const { pathname, search } = useLocation();
+  // The tour has its own, in the bubble: this one is under it.
+  const feedback = !tourFrom(search) && FEEDBACK_AT.includes(pathname.replace(/(.)\/$/, '$1'));
   return (
     <div className="demo-bar">
       <Link
@@ -22,13 +25,14 @@ export function DemoBanner() {
         <span className="demo-banner__long">{DEMO_TEXT.banner}</span>
         <span className="demo-banner__short">{DEMO_TEXT.bannerShort}</span>
       </Link>
+      {feedback && <FeedbackLink className="demo-feedback">{DEMO_TEXT.feedbackShort}</FeedbackLink>}
       <DemoMenu />
     </div>
   );
 }
 
-/** Where the menu has "Give feedback": for teachers, never on a student's screen. */
-const FEEDBACK_AT = ['/', '/teacher', '/next'];
+/** Where the bar has "Feedback": for teachers, never on a student's screen. */
+const FEEDBACK_AT = ['/', '/teacher'];
 
 function DemoMenu() {
   const { pathname, search } = useLocation();
@@ -79,11 +83,6 @@ function DemoMenu() {
               {DEMO_TEXT.soon}
             </Link>
           </li>
-          {FEEDBACK_AT.includes(pathname.replace(/(.)\/$/, '$1')) && (
-            <li>
-              <FeedbackLink />
-            </li>
-          )}
           <li>
             <Link to="/" onClick={close}>
               {DEMO_TEXT.startAgain}

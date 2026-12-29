@@ -5,6 +5,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { rememberInflation } from '../kid/learn/inflationSwitch';
+import { DEMO_TEXT } from './demoText';
 import { FeedbackLink } from './FeedbackLink';
 import { afterTour, DONE, ENDING, STEPS, TOUR_TEXT, tourAt, tourFrom } from './tour';
 import './TourGuide.css';
@@ -167,7 +168,12 @@ export function TourGuide() {
         aria-describedby={step ? 'p-tour' : undefined}
         style={layout ? { top: layout.top, left: layout.left } : { visibility: 'hidden' }}
       >
-        {step && <p className="tour__count">{TOUR_TEXT.count(step.n)}</p>}
+        {step && (
+          <div className="tour__top">
+            <p className="tour__count">{TOUR_TEXT.count(step.n)}</p>
+            <FeedbackLink className="tour__feedback">{DEMO_TEXT.feedbackShort}</FeedbackLink>
+          </div>
+        )}
         <h2 id="h-tour" className="tour__title" tabIndex={-1} ref={title}>
           {step ? step.title : ENDING.title}
         </h2>

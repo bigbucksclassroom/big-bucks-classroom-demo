@@ -37,6 +37,22 @@
   font-weight: 600;
   font-size: 0.9rem;
 }
+.tour__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 1rem;
+  margin: -0.5rem 0;
+}
+.tour__feedback {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--bb-ink-soft);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
 .tour__title {
   margin: 0;
   font-family: var(--bb-font-heading);

@@ -48,6 +48,7 @@ test('the whole tour, from the welcome screen to the end', async ({ page, contex
     await expect(bubble(page)).toContainText(s.words);
     await expect(bubble(page)).toContainText(TOUR_TEXT.count(s.n));
     await expect(bubble(page)).toContainText(s.tag);
+    await expect(bubble(page).locator('.tour__feedback')).toHaveAttribute('href', FEEDBACK_URL);
     await shown(page, s.anchor, `step ${s.id}`);
     if (s.live) {
       // Here the page can be pressed: a tap anywhere on a card opens the form.
@@ -282,11 +283,12 @@ test('Coming soon and the menu: every feedback button opens the one form', async
   await context.route(/forms\.gle|google\.com/, (r) =>
     r.fulfill({ contentType: 'text/html', body: 'the form' }),
   );
-  // "Give feedback" is for teachers: never on a student's screen.
+  // "Feedback" is for teachers: in the bar, never on a student's screen and not in the menu too.
   for (const [at, there] of [
     ['', true],
     ['teacher?day=400', true],
-    ['next', true],
+    ['teacher/plan', false],
+    ['next', false],
     ['quiz', false],
     ['plans', false],
     ['kid/reveal?plan=saver&day=3654&choice=hold', false],
@@ -297,8 +299,10 @@ test('Coming soon and the menu: every feedback button opens the one form', async
     await page.getByRole('button', { name: DEMO_TEXT.menu }).click();
     await expect(page.getByRole('link', { name: DEMO_TEXT.startAgain })).toBeVisible();
     await expect(
-      page.locator('.demo-menu').getByRole('link', { name: DEMO_TEXT.feedback }),
+      page.locator('.demo-bar').getByRole('link', { name: /feedback/i }),
+      at,
     ).toHaveCount(there ? 1 : 0);
+    if (there) await expect(page.locator('.demo-feedback')).toHaveAttribute('href', FEEDBACK_URL);
   }
   await page.getByRole('link', { name: DEMO_TEXT.soon }).click();
   await expect(page.getByRole('heading', { name: DEMO_TEXT.soonTitle })).toBeVisible();
@@ -335,4 +339,40 @@ test('the picture: initials, or an animal if you like', async ({ page }) => {
   await expect(page.locator('.avatar img').first()).toBeVisible();
   await page.getByRole('link', { name: 'Home' }).click();
   await expect(page.locator('.avatar img').first()).toBeVisible();
+});
+
+test('Before you go: at the end of the reveal, once in each browser', async ({ page, context }) => {
+  await context.route(/forms\.gle|google\.com/, (r) =>
+    r.fulfill({ contentType: 'text/html', body: 'the form' }),
+  );
+  const reveal = './kid/reveal?plan=balanced&day=3654&choice=hold';
+  const ask = page.getByRole('region', { name: DEMO_TEXT.beforeYouGo });
+  // Not in the tour, which has its own.
+  await page.goto(`.${tourAt('9b')}`);
+  await expect(page.locator('.reveal__luck')).toBeVisible();
+  await expect(ask).toHaveCount(0);
+  await page.goto(reveal);
+  await expect(ask).toContainText('3 minutes? Tell us if you’d use this.');
+  // The last card, after the results and the table. Opening the reveal isn't seeing it.
+  await expect(page.locator('.reveal__luck ~ .before-go')).toHaveCount(1);
+  await page.reload();
+  await expect(ask).toHaveCount(1);
+  await ask.scrollIntoViewIfNeeded();
+  await expect
+    .poll(() => page.evaluate(() => localStorage.getItem('bbc:before-you-go')))
+    .toBe('seen');
+  await ask.getByRole('button', { name: DEMO_TEXT.maybeLater }).click();
+  await expect(ask).toHaveCount(0);
+  await expect(page.locator('.kid__main')).toBeFocused();
+  await page.reload();
+  await expect(page.locator('.reveal__luck')).toBeVisible();
+  await expect(ask).toHaveCount(0);
+
+  // Its other button opens the form.
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  const opened = context.waitForEvent('page');
+  await ask.getByRole('link', { name: DEMO_TEXT.feedback }).click();
+  expect((await opened).url()).toBe(FEEDBACK_URL);
+  await expect(ask).toHaveCount(0);
 });

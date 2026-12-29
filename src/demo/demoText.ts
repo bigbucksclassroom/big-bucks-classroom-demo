@@ -21,6 +21,10 @@ export const DEMO_TEXT = {
   replayTour: 'Replay the tour',
   soon: 'Coming soon',
   feedback: 'Give feedback',
+  feedbackShort: 'Feedback',
+  beforeYouGo: 'Before you go',
+  beforeYouGoAsk: '3 minutes? Tell us if you’d use this.',
+  maybeLater: 'Maybe later',
   newTab: 'opens in a new tab',
   startAgain: 'Start again',
 

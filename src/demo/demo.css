@@ -23,6 +23,16 @@
   color: var(--bb-ink);
   font-weight: 700;
 }
+.demo-feedback {
+  flex: none;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 0.5rem;
+  color: var(--bb-ink);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
 .demo-bar :focus-visible {
   outline-color: var(--bb-purple);
   outline-offset: -4px;
@@ -100,6 +110,9 @@
   }
   .demo-banner__short {
     display: inline;
+  }
+  .demo-feedback .icon {
+    display: none;
   }
 }
 .demo-banner:hover {
@@ -255,6 +268,17 @@
   font-size: min(1.1rem, 7.5vw);
   text-align: center;
   text-decoration: none;
+}
+.before-go p {
+  margin: 0;
+}
+.before-go__go {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.before-go .go {
+  border: 0;
 }
 .go--soft {
   background: var(--bb-purple-tint);
