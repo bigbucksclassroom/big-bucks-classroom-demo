@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Teacher view — class at a glance</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1F6B45}a:hover{color:#14502F}
+</style>
+</helmet>
+<div style="box-sizing: border-box; background: #F4F6F2; font-family: Inter, system-ui, sans-serif; color: #16231D; padding: 32px 40px 40px">
+<div style="max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px">
+
+  <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px">
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <span style="font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #4F5C55">Teacher view · Ms. Lee's Grade 8</span>
+      <h1 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 32px; font-weight: 700">How the class did</h1>
+    </div>
+    <div style="background: #16231D; color: #FFFFFF; border-radius: 999px; padding: 8px 16px; font-size: 14px; font-weight: 600">End of Year 10</div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px">
+    <div style="background: #FFFFFF; border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 4px; box-shadow: 0 1px 2px rgba(22,35,29,0.08)">
+      <span style="font-size: 13px; color: #4F5C55">Students</span>
+      <span style="font-family: 'Space Grotesk', Inter, sans-serif; font-size: 28px; font-weight: 700">25</span>
+    </div>
+    <div style="background: #FFFFFF; border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 4px; box-shadow: 0 1px 2px rgba(22,35,29,0.08)">
+      <span style="font-size: 13px; color: #4F5C55">Held through the drop</span>
+      <span style="font-family: 'Space Grotesk', Inter, sans-serif; font-size: 28px; font-weight: 700">21 of 25</span>
+    </div>
+    <div style="background: #FFFFFF; border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 4px; box-shadow: 0 1px 2px rgba(22,35,29,0.08)">
+      <span style="font-size: 13px; color: #4F5C55">Middle of the class</span>
+      <span style="font-family: 'Space Grotesk', Inter, sans-serif; font-size: 28px; font-weight: 700">$1,690</span>
+    </div>
+    <div style="background: #FFFFFF; border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 4px; box-shadow: 0 1px 2px rgba(22,35,29,0.08)">
+      <span style="font-size: 13px; color: #4F5C55">Lowest to highest</span>
+      <span style="font-family: 'Space Grotesk', Inter, sans-serif; font-size: 28px; font-weight: 700">$1,230 – $2,340</span>
+    </div>
+  </div>
+
+  <div style="background: #FFFFFF; border-radius: 16px; padding: 22px 24px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 1px 2px rgba(22,35,29,0.08)">
+    <div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 10px">
+      <h2 style="margin: 0; font-size: 19px; font-weight: 700">The class over 10 years</h2>
+      <span style="font-size: 13px; color: #4F5C55">Everyone started with $1,000 in Year 1</span>
+    </div>
+    <div style="display: flex; gap: 20px; flex-wrap: wrap; font-size: 13px; color: #2A3A32">
+      <span style="display: flex; align-items: center; gap: 8px"><span style="width: 22px; height: 3px; border-radius: 2px; background: #C77D1A"></span>All in funds (middle student)</span>
+      <span style="display: flex; align-items: center; gap: 8px"><span style="width: 22px; height: 3px; border-radius: 2px; background: #1F7A4D"></span>Balanced (middle student)</span>
+      <span style="display: flex; align-items: center; gap: 8px"><span style="width: 22px; height: 3px; border-radius: 2px; background: #3B6EA8"></span>Saver (middle student)</span>
+      <span style="display: flex; align-items: center; gap: 8px"><span style="width: 22px; height: 12px; border-radius: 3px; background: #DDE4DE"></span>Range, lowest to highest student</span>
+    </div>
+
+    <svg viewBox="0 0 1120 420" width="100%" role="img" aria-label="Line chart of the class from Year 1 to Year 10. A shaded band shows the lowest to highest student. All three plans dip at the drop in Year 6, Month 3, recover by Year 7, and dip again in Year 8 when rates rise. All in funds ends highest at $2,250, Balanced at $1,690 and Saver at $1,360.">
+      <line x1="70" y1="120.7" x2="960" y2="120.7" stroke="#E6EAE6" stroke-width="1"/>
+      <line x1="70" y1="234" x2="960" y2="234" stroke="#E6EAE6" stroke-width="1"/>
+      <line x1="70" y1="347.3" x2="960" y2="347.3" stroke="#C9D0CA" stroke-width="1"/>
+      <text x="60" y="124.7" text-anchor="end" font-size="12" fill="#4F5C55" font-family="Inter, sans-serif">$2,000</text>
+      <text x="60" y="238" text-anchor="end" font-size="12" fill="#4F5C55" font-family="Inter, sans-serif">$1,500</text>
+      <text x="60" y="351.3" text-anchor="end" font-size="12" fill="#4F5C55" font-family="Inter, sans-serif">$1,000</text>
+
+      <polygon fill="#DDE4DE" points="70,347.3 159,331.5 248,308.8 337,313.3 426,279.3 515,249.9 537.25,329.2 604,227.2 693,150.1 782,197.7 871,118.4 960,43.6 960,295.2 871,308.8 782,322.4 693,320.1 604,333.7 537.25,349.6 515,331.5 426,336 337,340.5 248,341.7 159,344.6 70,347.3"/>
+
+      <line x1="537.25" y1="40" x2="537.25" y2="372" stroke="#8A5410" stroke-width="1.2" stroke-dasharray="4 4"/>
+      <text x="531" y="22" text-anchor="end" font-size="13" font-weight="700" fill="#8A5410" font-family="Inter, sans-serif">The drop</text>
+      <text x="531" y="37" text-anchor="end" font-size="12" fill="#6B4A1E" font-family="Inter, sans-serif">Year 6, Month 3 · savings rates cut</text>
+
+      <line x1="764" y1="40" x2="764" y2="372" stroke="#5E6B80" stroke-width="1.2" stroke-dasharray="4 4"/>
+      <text x="770" y="22" font-size="13" font-weight="700" fill="#3F4A5C" font-family="Inter, sans-serif">Rates rise, prices jump</text>
+      <text x="770" y="37" font-size="12" fill="#4F5C55" font-family="Inter, sans-serif">Year 8</text>
+
+      <polyline fill="none" stroke="#3B6EA8" stroke-width="2.5" stroke-linejoin="round" points="70,347.3 159,342.8 248,337.1 337,336 426,326.9 515,319 537.25,338.3 604,313.3 693,294.1 782,302 871,285 960,265.7"/>
+      <polyline fill="none" stroke="#1F7A4D" stroke-width="2.5" stroke-linejoin="round" points="70,347.3 159,338.3 248,325.8 337,326.9 426,308.8 515,291.8 537.25,333.7 604,281.6 693,243.1 782,263.5 871,227.2 960,190.9"/>
+      <polyline fill="none" stroke="#C77D1A" stroke-width="3" stroke-linejoin="round" points="70,347.3 159,333.7 248,313.3 337,317.9 426,286.1 515,258.9 537.25,336 604,238.5 693,166 782,211.3 871,136.5 960,64"/>
+
+      <circle cx="960" cy="64" r="4.5" fill="#C77D1A"/>
+      <circle cx="960" cy="190.9" r="4.5" fill="#1F7A4D"/>
+      <circle cx="960" cy="265.7" r="4.5" fill="#3B6EA8"/>
+      <text x="972" y="60" font-size="13" font-weight="700" fill="#8A5410" font-family="Inter, sans-serif">All in funds</text>
+      <text x="972" y="76" font-size="13" fill="#2A3A32" font-family="Inter, sans-serif">$2,250</text>
+      <text x="972" y="187" font-size="13" font-weight="700" fill="#1F6B45" font-family="Inter, sans-serif">Balanced</text>
+      <text x="972" y="203" font-size="13" fill="#2A3A32" font-family="Inter, sans-serif">$1,690</text>
+      <text x="972" y="262" font-size="13" font-weight="700" fill="#2E5788" font-family="Inter, sans-serif">Saver</text>
+      <text x="972" y="278" font-size="13" fill="#2A3A32" font-family="Inter, sans-serif">$1,360</text>
+
+      <circle cx="693" cy="166" r="7" fill="none" stroke="#C77D1A" stroke-width="2"/>
+      <line x1="686" y1="160" x2="672" y2="104" stroke="#8A9590" stroke-width="1"/>
+      <rect x="560" y="58" width="128" height="48" rx="8" fill="#16231D"/>
+      <text x="572" y="78" font-size="12" font-weight="700" fill="#FFFFFF" font-family="Inter, sans-serif">Priya · All in funds</text>
+      <text x="572" y="96" font-size="12" fill="#C9D6CE" font-family="Inter, sans-serif">Year 7 · held · $1,800</text>
+
+      <text x="70" y="396" text-anchor="middle" font-size="12" fill="#4F5C55" font-family="Inter, sans-serif">Year 1</text>
+      <text x="248" y="396" text-anchor="middle" font-size="12" fill="#4F5C55" font-family="Inter, sans-serif">Year 3</text>
+      <text x="426" y="396" text-anchor="middle" font-size="12" fill="#4F5C55" font-family="Inter, sans-serif">Year 5</text>
+      <text x="604" y="396" text-anchor="middle" font-size="12" fill="#4F5C55" font-family="Inter, sans-serif">Year 7</text>
+      <text x="782" y="396" text-anchor="middle" font-size="12" fill="#4F5C55" font-family="Inter, sans-serif">Year 9</text>
+      <text x="960" y="396" text-anchor="middle" font-size="12" fill="#4F5C55" font-family="Inter, sans-serif">End</text>
+    </svg>
+    <div style="font-size: 14px; line-height: 1.5; color: #2A3A32">Tap any line or point to see a student's nickname. The drop hit All in funds hardest, but it also recovered fastest and finished highest.</div>
+  </div>
+
+  <div style="background: #FFFFFF; border-radius: 16px; padding: 22px 24px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 1px 2px rgba(22,35,29,0.08)">
+    <div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 10px">
+      <h2 style="margin: 0; font-size: 19px; font-weight: 700">Where everyone finished</h2>
+      <span style="font-size: 13px; color: #4F5C55; display: flex; gap: 16px; flex-wrap: wrap">
+        <span style="display: flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 50%; background: #5E6B80"></span>Held</span>
+        <span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 50%; border: 2px solid #5E6B80; box-sizing: border-box"></span>Sold in the drop</span>
+      </span>
+    </div>
+    <svg viewBox="0 0 1120 110" width="100%" role="img" aria-label="One dot per student, placed by final total from $1,230 to $2,340. Saver students cluster around $1,360, Balanced around $1,690, and All in funds from $1,720 to $2,340. The four students who sold in the drop all finished below others on their plan.">
+      <line x1="70" y1="78" x2="960" y2="78" stroke="#C9D0CA" stroke-width="1"/>
+      <line x1="433.4" y1="10" x2="433.4" y2="78" stroke="#16231D" stroke-width="1" stroke-dasharray="3 3"/>
+      <text x="439" y="16" font-size="12" font-weight="600" fill="#16231D" font-family="Inter, sans-serif">Middle: $1,690</text>
+
+      <circle cx="92.3" cy="50" r="7" fill="#FFFFFF" stroke="#3B6EA8" stroke-width="2.5"/>
+      <circle cx="144.2" cy="50" r="7" fill="#3B6EA8"/>
+      <circle cx="166.4" cy="50" r="7" fill="#3B6EA8"/>
+      <circle cx="188.7" cy="42" r="7" fill="#3B6EA8"/>
+      <circle cx="188.7" cy="58" r="7" fill="#3B6EA8"/>
+      <circle cx="203.5" cy="50" r="7" fill="#3B6EA8"/>
+      <circle cx="218.3" cy="42" r="7" fill="#3B6EA8"/>
+      <circle cx="233.2" cy="58" r="7" fill="#3B6EA8"/>
+
+      <circle cx="277.7" cy="50" r="7" fill="#FFFFFF" stroke="#1F7A4D" stroke-width="2.5"/>
+      <circle cx="366.7" cy="50" r="7" fill="#1F7A4D"/>
+      <circle cx="396.3" cy="50" r="7" fill="#1F7A4D"/>
+      <circle cx="418.6" cy="42" r="7" fill="#1F7A4D"/>
+      <circle cx="433.4" cy="58" r="7" fill="#1F7A4D"/>
+      <circle cx="448.2" cy="42" r="7" fill="#1F7A4D"/>
+      <circle cx="463" cy="58" r="7" fill="#1F7A4D"/>
+      <circle cx="477.9" cy="42" r="7" fill="#1F7A4D"/>
+      <circle cx="500.2" cy="50" r="7" fill="#1F7A4D"/>
+
+      <circle cx="455.7" cy="26" r="7" fill="#FFFFFF" stroke="#C77D1A" stroke-width="2.5"/>
+      <circle cx="485.3" cy="26" r="7" fill="#FFFFFF" stroke="#C77D1A" stroke-width="2.5"/>
+      <circle cx="737.5" cy="50" r="7" fill="#C77D1A"/>
+      <circle cx="833.9" cy="50" r="7" fill="#C77D1A"/>
+      <circle cx="863.6" cy="42" r="7" fill="#C77D1A"/>
+      <circle cx="878.4" cy="58" r="7" fill="#C77D1A"/>
+      <circle cx="893.3" cy="42" r="7" fill="#C77D1A"/>
+      <circle cx="915.5" cy="58" r="7" fill="#C77D1A"/>
+
+      <text x="70" y="98" text-anchor="middle" font-size="12" fill="#4F5C55" font-family="Inter, sans-serif">$1,200</text>
+      <text x="292.5" y="98" text-anchor="middle" font-size="12" fill="#4F5C55" font-family="Inter, sans-serif">$1,500</text>
+      <text x="515" y="98" text-anchor="middle" font-size="12" fill="#4F5C55" font-family="Inter, sans-serif">$1,800</text>
+      <text x="737.5" y="98" text-anchor="middle" font-size="12" fill="#4F5C55" font-family="Inter, sans-serif">$2,100</text>
+      <text x="960" y="98" text-anchor="middle" font-size="12" fill="#4F5C55" font-family="Inter, sans-serif">$2,400</text>
+    </svg>
+    <div style="font-size: 14px; line-height: 1.5; color: #2A3A32">Colour shows the plan. Every student who sold finished below the others on their plan: a good opener for "smart or lucky?"</div>
+  </div>
+
+  <div style="background: #FFFFFF; border-radius: 16px; padding: 18px 24px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 1px 2px rgba(22,35,29,0.08); opacity: 0.6">
+    <h2 style="margin: 0; font-size: 17px; font-weight: 700">Each student</h2>
+    <div style="display: grid; grid-template-columns: 2fr 1.4fr 1fr 1fr 1.2fr; gap: 12px; font-size: 13px; font-weight: 600; color: #4F5C55; border-bottom: 1px solid #E6EAE6; padding-bottom: 8px">
+      <span>Nickname</span><span>Plan</span><span>Drop</span><span>Total</span><span>Badges</span>
+    </div>
+    <div style="font-size: 13px; color: #4F5C55">Today's student table continues here, unchanged.</div>
+  </div>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1320}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>
