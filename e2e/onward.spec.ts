@@ -87,11 +87,14 @@ test('the logo is on every screen, drawn without a font', async ({ page }) => {
       await expect(page.locator('.small-logo__icon'), at).toBeVisible();
       await expect(page.locator('.small-logo__name')).toBeVisible({ visible: width > 600 });
       await expect(page.locator('.small-logo text')).toHaveCount(0);
+      // The sponsor's place: for teachers, never on a student's screen.
+      const forTeachers = at === '' || at.startsWith('teacher');
+      await expect(page.locator('.sponsor'), at).toHaveCount(forTeachers ? 1 : 0);
+      if (forTeachers)
+        await expect(page.locator('.sponsor')).toHaveText('Made free for schools bySponsor logo');
     }
     await page.goto('./');
     await expect(page.getByRole('img', { name: DEMO_TEXT.name })).toBeVisible();
-    // The sponsor's place in the logo is for later.
-    await expect(page.getByText(/Made free for schools/)).toHaveCount(0);
   }
 });
 

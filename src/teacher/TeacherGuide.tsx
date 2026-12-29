@@ -3,6 +3,7 @@
 import { Fragment } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { DataTable } from '../components/DataTable';
+import { Sponsor } from '../components/Sponsor';
 import { DEMO_TEXT } from '../demo/demoText';
 import { GUIDE, type Block } from './guideText';
 import './UnitPlan.css';
@@ -71,6 +72,7 @@ export default function TeacherGuide() {
           </Fragment>
         ))}
       </article>
+      <Sponsor />
     </main>
   );
 }

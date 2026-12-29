@@ -163,6 +163,8 @@ export const DEMO_TEXT = {
   unitHowTitle: 'How a lesson works',
   unitHow:
     'Project the teacher view, choose Present, and press Next to go to the next moment. Talk over what changed, using the questions below. Each moment makes a good 10–20 minute discussion. In this demo, each screen has its own clock, so students who are following along press Next on their own screens too. In the full version, your clock moves the whole class.',
+  sponsorBy: 'Made free for schools by',
+  sponsorLogo: 'Sponsor logo',
   guide: 'Teacher guide',
   guideNew: 'New to investing?',
   guideRead: 'Read the 10-minute teacher guide.',

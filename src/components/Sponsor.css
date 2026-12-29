@@ -1,0 +1,27 @@
+.sponsor {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem 0.75rem;
+  padding: 0.75rem 0;
+  color: var(--bb-ink-soft);
+  font-size: 0.9rem;
+  text-align: center;
+}
+.sponsor__box {
+  padding: 0.5rem 1rem;
+  border: 1.5px dashed var(--bb-ink-soft);
+  border-radius: 6px;
+}
+@media print {
+  .sponsor {
+    padding: 4pt 0 0;
+    font-size: 8.5pt;
+    break-inside: avoid;
+  }
+  .sponsor__box {
+    padding: 2pt 8pt;
+    border: 1pt dashed #000;
+  }
+}

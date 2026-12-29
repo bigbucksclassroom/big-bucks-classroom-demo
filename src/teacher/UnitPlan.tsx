@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { demoRead } from '../demo/demoData';
+import { Sponsor } from '../components/Sponsor';
 import { DEMO_TEXT } from '../demo/demoText';
 import { whenAndWhat } from '../demo/lessonMap';
 import type { Moment } from '../demo/moments';
@@ -88,6 +89,7 @@ export default function UnitPlan() {
           </li>
         ))}
       </ol>
+      <Sponsor />
     </main>
   );
 }

@@ -13,6 +13,7 @@ import {
   type ClassRow,
 } from '../demo/classData';
 import { openClass, type ClassView } from '../demo/demoData';
+import { Sponsor } from '../components/Sponsor';
 import { DEMO_TEXT } from '../demo/demoText';
 import {
   clockStop,
@@ -277,6 +278,7 @@ export default function Teacher() {
           />
           <p className="muted">{DEMO_TEXT.moneyNote}</p>
         </section>
+        <Sponsor />
       </main>
     </div>
   );

@@ -3,6 +3,7 @@
 
 import { Link } from 'react-router-dom';
 import { Logo } from '../components/Logo';
+import { Sponsor } from '../components/Sponsor';
 import { DEMO_TEXT } from './demoText';
 import { tourAt } from './tour';
 import './demo.css';
@@ -28,6 +29,7 @@ export default function Welcome() {
           {DEMO_TEXT.teacherView}
         </Link>
       </section>
+      <Sponsor />
     </main>
   );
 }
