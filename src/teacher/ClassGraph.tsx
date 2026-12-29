@@ -121,7 +121,7 @@ function Lines({
   const shown = at && at.i <= end ? at : null;
 
   const narrow = w < 640;
-  const height = narrow ? 300 : 400;
+  const height = narrow ? 300 : 350;
   const plot = {
     left: 58,
     right: w - (narrow ? 10 : 118),

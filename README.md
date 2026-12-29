@@ -14,13 +14,15 @@ all made up. Prices are illustrative, not actual market data. Nothing here is fi
   (see `docs/demo-data.md`).
 - The three plans, whose data each shows, and the addresses are in `src/demo/plans.ts`. A student
   screen's address has the plan and the class clock's day: `/kid/graphs?plan=balanced&day=1908`.
-- The quiz and which plan its answers suggest are in `src/demo/quiz.ts`. The answers, hold or sell,
-  and the patience board's switch are in the address too, so a refresh keeps them.
+- The quiz and which plan its answers suggest are in `src/demo/quiz.ts`. The answers and hold or
+  sell are in the address too, so a refresh keeps them.
 - The clock can't pass Year 6, Month 3, day 21 until hold or sell is chosen: `clockStop` in
   `src/demo/plans.ts`.
 - The class's averages, mixes, points and results are worked out when the data is made.
   `src/demo/classData.ts` only looks up the day.
-- The teacher view is in `src/teacher/`, with its discussion questions in `questions.ts`.
+- The teacher view is in `src/teacher/`, with its discussion questions in `questions.ts` and the class
+  graph in `ClassGraph.tsx`. The teacher guide's page shows `docs/teacher-guide.md` itself.
+- What Milestone 7 added, and where, is in `docs/milestone-7-note.md`.
 - What the full version must do differently, such as keeping the real years on a server until the teacher
   triggers the reveal, is in `docs/full-version.md`.
 - On a phone the class clock is one row, and opens for the timeline and the other buttons. The teacher

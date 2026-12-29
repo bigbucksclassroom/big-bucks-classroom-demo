@@ -348,7 +348,7 @@ test('Before you go: at the end of the reveal, once in each browser', async ({ p
   const reveal = './kid/reveal?plan=balanced&day=3654&choice=hold';
   const ask = page.getByRole('region', { name: DEMO_TEXT.beforeYouGo });
   // Not in the tour, which has its own.
-  await page.goto(`.${tourAt('9b')}`);
+  await page.goto(`${reveal}&tour=${DONE}`);
   await expect(page.locator('.reveal__luck')).toBeVisible();
   await expect(ask).toHaveCount(0);
   await page.goto(reveal);

@@ -89,6 +89,7 @@
   background: var(--bb-white);
 }
 .tour__skip.tour__skip--end {
+  min-width: 44px;
   margin-right: 0;
 }
 .tour__link {

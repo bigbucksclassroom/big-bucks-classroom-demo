@@ -1,0 +1,27 @@
+# Milestone 7: what changed
+
+The plan is [milestone-7-spec.md](milestone-7-spec.md). The figures come from the private money engine;
+[demo-data.md](demo-data.md) says which file holds what.
+
+| Item | What it is now | Where |
+| --- | --- | --- |
+| 1. Teacher guide | [teacher-guide.md](teacher-guide.md) as a page, on screen and in print. The page reads that file: change the words there and nowhere else. | `src/teacher/TeacherGuide.tsx` |
+| 2. End of the tour | Two large buttons, Try it yourself (the quiz, nothing carried over) and Give feedback. The rest are small links. | `src/demo/tour.ts` |
+| 3. Feedback | A small link in the bar on the welcome screen and teacher view, and in the tour's bubble. "Before you go" once per browser, at the end of the reveal. | `DemoBanner.tsx`, `BeforeYouGo.tsx` |
+| 4. Tell me more | The approved longer tips. | `src/demo/tips.json` |
+| 5. Year 1 money | One line for the total, none on the cards. | `src/kid/learn/Inflation.tsx` |
+| 6. Patience | Students see only their own points and why. The ranking is in the teacher view. | `src/kid/class/PatienceCard.tsx` |
+| 7. Class graph | Four figures, the range, each plan's middle student, and a dot for everyone at the end. It never draws past the class clock. | `src/teacher/ClassGraph.tsx` |
+| 8. Rate changes | One card with every rate, before and after. | `src/kid/home/rateChanges.ts` |
+| 9. Sponsor | "Made free for schools by" and an empty dashed box, never on a student's screen. | `src/components/Sponsor.tsx` |
+| 10. Market scan | The opening line, the plan picker's note, Check the math, and Compare the strategies. | `CheckMath.tsx`, `Reveal.tsx` |
+| 11. Badges | What each badge is for, in a fixed order, with a name on every icon. | `src/kid/look/Badges.tsx` |
+
+Good to know:
+
+- A student's group on the class graph is their **closest plan**: the ready-made plan their own mix is
+  most like (Saver 8, Balanced 12, All in funds 5).
+- In a group with an even number of students, the middle student is the lower of the two in the middle.
+- The rate card compares the rates before and after the clock's last move, and stays until the clock
+  moves again or the student presses Got it.
+- "Before you go" is remembered in the browser (`localStorage`) and nowhere else.

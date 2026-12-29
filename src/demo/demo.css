@@ -6,6 +6,14 @@
   align-items: stretch;
   background: var(--bb-gold);
 }
+/* With the feedback link there's one thing more: very large text puts the links on a line below. */
+.demo-bar:has(.demo-feedback) {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.demo-bar:has(.demo-feedback) .demo-banner {
+  flex: 1 1 min(8.5rem, 100%);
+}
 .demo-menu {
   position: relative;
   flex: none;

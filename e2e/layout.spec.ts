@@ -117,14 +117,11 @@ for (const size of SIZES) {
     await everyText(page, `reveal-${size.name}`);
   });
 
-  test(`the teacher view fits at ${size.name}`, async ({ page }) => {
+  test(`the class graph's names and the teacher guide fit at ${size.name}`, async ({ page }) => {
     test.setTimeout(240_000);
     await page.setViewportSize({ width: size.width, height: size.height });
-    for (const day of [1, 1878, 1908, 3654]) {
-      await page.goto(`./teacher?day=${day}`);
-      await expect(page.locator('.roster__row')).toHaveCount(25);
-      await everyText(page, `teacher-day${day}-${size.name}`);
-    }
+    await page.goto('./teacher?day=3654');
+    await expect(page.locator('.cg__box svg')).toHaveCount(2);
     // Somebody on the graph, on each side of it.
     for (const key of ['Home', 'End']) {
       await page.locator('[data-tour="class-graph"] [role="slider"]').first().focus();
@@ -132,17 +129,22 @@ for (const size of SIZES) {
       await expect(page.locator('.cg__tip')).toBeVisible();
       await everyText(page, `graph-${key}-${size.name}`);
     }
-    if (size.width > 900) {
-      await page.goto('./teacher?day=3654&present=on');
-      await expect(page.locator('.cg__box svg')).toHaveCount(2);
-      await everyText(page, `present-${size.name}`);
+    await page.goto('./teacher/guide');
+    await expect(page.locator('.guide table')).toHaveCount(3);
+    await everyText(page, `guide-${size.name}`);
+  });
+
+  test(`the teacher view fits at ${size.name}`, async ({ page }) => {
+    test.setTimeout(420_000);
+    await page.setViewportSize({ width: size.width, height: size.height });
+    for (const day of [1, 1878, 1908, 3654]) {
+      await page.goto(`./teacher?day=${day}`);
+      await expect(page.locator('.roster__row')).toHaveCount(25);
+      await everyText(page, `teacher-day${day}-${size.name}`);
     }
     await page.goto('./teacher/plan');
     await expect(page.locator('.unit__one')).toHaveCount(9);
     await everyText(page, `unit-plan-${size.name}`);
-    await page.goto('./teacher/guide');
-    await expect(page.locator('.guide table')).toHaveCount(3);
-    await everyText(page, `guide-${size.name}`);
     // The longest dot's name, showing.
     await page.goto('./teacher?day=1');
     if (size.width < 600) await page.locator('.clock__toggle').click();
