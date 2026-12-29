@@ -62,6 +62,18 @@ export function bothPaths(f: HomeFile, plan: Plan, day: number): Paths | null {
   if (day < PATHS_DAY || i < 0) return null;
   return { hold: f.students[plan.hold].total[i], sell: f.students[plan.sell].total[i] };
 }
+/** The first interest, worked out by the engine. Fractions of a cent are strings, as written. */
+export interface FirstInterest {
+  rate: string;
+  days_in_year: number;
+  days: number;
+  parts: { balance_cents: number; days: number; one_day: string; adds: string }[];
+  total: string;
+  paid_cents: number;
+}
+/** How long "Check the math" stays up as the clock moves on from the first interest. */
+export const MATH_DAYS = 28;
+
 export type PatienceReason = 'drops' | 'years' | 'gics' | 'mix';
 export interface PatienceFile {
   month_ends: number[];

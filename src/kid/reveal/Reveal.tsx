@@ -4,6 +4,7 @@
 
 import { useEffect, useState } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
+import { DataTable } from '../../components/DataTable';
 import { LAST, type Paths } from '../../demo/classData';
 import {
   demoRead,
@@ -14,7 +15,7 @@ import {
   type Reveal as RevealFile,
 } from '../../demo/demoData';
 import { DEMO_TEXT } from '../../demo/demoText';
-import { dayFromAddress } from '../../demo/plans';
+import { dayFromAddress, PLANS } from '../../demo/plans';
 import { formatCents } from '../../lib/money';
 import { useKidView } from '../kidView';
 import { TipList } from '../tips/TipsScreen';
@@ -101,6 +102,25 @@ export default function Reveal() {
           </div>
         </dl>
         <p className="muted">{DEMO_TEXT.pathsNote}</p>
+      </section>
+
+      <section className="card" aria-labelledby="h-compare" data-tour="strategies">
+        <h2 id="h-compare" className="card__title">
+          {DEMO_TEXT.compareTitle}
+        </h2>
+        <p>{DEMO_TEXT.compareNote}</p>
+        <DataTable
+          name={DEMO_TEXT.compareTitle}
+          heads={[DEMO_TEXT.comparePlan, DEMO_TEXT.compareHeld, DEMO_TEXT.compareSold]}
+          rows={results.strategies.map((s) => ({
+            key: s.plan,
+            cells: [
+              PLANS.find((p) => p.id === s.plan)!.name,
+              formatCents(s.held),
+              formatCents(s.sold),
+            ],
+          }))}
+        />
       </section>
 
       <section className="card" aria-labelledby="h-top">

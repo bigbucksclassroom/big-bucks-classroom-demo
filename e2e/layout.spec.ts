@@ -40,6 +40,7 @@ for (const size of SIZES) {
     // moment on the Next button, and every button the drop has.
     for (const [day, words] of [
       [1, 'Year 1 · Month 1 day 1'],
+      [36, 'Year 1 · Month 2'],
       [1878, 'Year 6 · Month 2'],
       [1908, 'Year 6 · Month 3'],
       [2619, 'Year 8 · Month 3'],

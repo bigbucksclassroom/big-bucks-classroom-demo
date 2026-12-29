@@ -101,6 +101,13 @@ export const DEMO_TEXT = {
   pathsTitle: 'Two paths from the drop',
   pathsNote: 'The path that sold bought funds again a year later, in Year 7, Month 3.',
 
+  mathTitle: 'Check the math',
+  mathIntro: 'Your savings just earned their first interest. Try it on a calculator.',
+  mathRule: 'balance × yearly rate ÷ 365 (366 in a leap year) = interest for one day',
+  mathTotal: (days: number, cents: string, paid: number) =>
+    `Total for ${days} days: ${cents}¢, paid as ${paid}¢`,
+  mathWhy: 'Interest is paid once a month, and rounded up to the next cent in your favour.',
+
   vsTitle: 'You vs the class',
   you: 'You',
   classAverage: 'Class average',
@@ -140,6 +147,11 @@ export const DEMO_TEXT = {
     'The leaders lost more than a quarter of their money. Slow & Steady lost almost nothing.',
   replayLesson:
     'Over 10 years, investing still came out ahead, but when the drop came changed the result a lot.',
+  compareTitle: 'Compare the strategies',
+  compareNote: 'The final total for each plan, with the same prices for everybody.',
+  comparePlan: 'Plan',
+  compareHeld: 'Held',
+  compareSold: 'Sold in the drop',
   luckTitle: 'Smart or lucky?',
   luckAsk: "Would you make the same choices if you didn't know when the next drop was coming?",
 

@@ -22,6 +22,8 @@ export const TOUR = {
   patience: '/kid?plan=balanced&day=400',
   'class-cards': '/kid?plan=balanced&day=400',
   'patience-board': '/teacher?day=1908',
+  'check-math': '/kid?plan=balanced&day=36',
+  strategies: '/kid/reveal?plan=balanced&day=3654&choice=hold',
   'rate-card': '/kid?plan=balanced&day=2619&choice=hold',
   'teacher-clock': '/teacher?day=1908',
   'teacher-class': '/teacher?day=1908',

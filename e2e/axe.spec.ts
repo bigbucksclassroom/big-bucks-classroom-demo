@@ -9,6 +9,7 @@ const SCREENS: Record<string, string> = {
   plans: '/plans?quiz=111',
   'coming soon': '/next',
   'home on day 1': '/kid?plan=balanced&day=1',
+  'home at the first interest': '/kid?plan=balanced&day=36',
   'home at a tip': '/kid?plan=balanced&day=372',
   'home at the drop': '/kid?plan=funds&day=1907',
   'home after selling': '/kid?plan=balanced&day=1907&choice=sell',

@@ -2,6 +2,7 @@
 //
 //   hero        total worth
 //   banner      a matured GIC to choose for, the rates that just changed, and the newest unread notice
+//   math        the first interest, worked out
 //   me          the avatar and badges (when switched on)
 //   savings     with what's on hold and free to use, and today's rate
 //   GICs        each one, with its locked rate and when it's ready
@@ -38,6 +39,7 @@ import { ModeSwitch } from '../learn/ModeSwitch';
 import { noticeWords } from '../dataWords';
 import { gicGoesToSavings } from '../deadlineText';
 import { ActivityList } from './ActivityList';
+import { CheckMath } from './CheckMath';
 import type { RateChange } from './rateChanges';
 import { Sparkline } from './Sparkline';
 import { isWaiting, useHome, type Cents, type Fund, type Gic, type HomeData } from './useHome';
@@ -78,6 +80,7 @@ export default function Home() {
       </section>
       <div className="home__top">
         <Banner data={data} />
+        <CheckMath />
       </div>
       <MeCard />
       <ClassCards />
@@ -142,6 +145,7 @@ function BasicHome({ data }: { data: HomeData }) {
       </section>
       <div className="home__top">
         <Banner data={data} />
+        <CheckMath />
       </div>
       <MeCard />
       <ClassCards />

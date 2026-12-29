@@ -137,6 +137,14 @@ test('the reveal: only at the end, and only then are its files asked for', async
   ])
     await expect(reveal).toContainText(words);
   await expect(reveal).not.toContainText('Year 1 was really');
+  // Six final totals, the two for this plan the same as on "Your result".
+  const table = card(page, 'strategies').getByRole('table', { name: DEMO_TEXT.compareTitle });
+  for (const row of [
+    /^Saver \$1,392\.27 \$1,231\.37$/,
+    /^Balanced \$2,202\.26 \$1,497\.12$/,
+    /^All in funds \$3,327\.10 \$1,857\.83$/,
+  ])
+    await expect(table.getByRole('row', { name: row })).toBeVisible();
   await expect(page.locator('.top5 li')).toHaveCount(5);
   await expect(page.locator('.top5 li').nth(0)).toContainText('Pixel Falcon');
   await expect(page.locator('.top5 li').nth(1)).toContainText('Rocket Otter (you)');
@@ -229,4 +237,26 @@ test('rates change: one card with every rate, and one Got it', async ({ page }) 
   await page.getByRole('link', { name: 'Home', exact: true }).click();
   await expect(page.getByRole('heading', { name: /Total worth/ })).toBeVisible();
   await expect(rates).toHaveCount(0);
+});
+
+test('check the math: the first interest with the student’s own numbers', async ({ page }) => {
+  await page.goto('./kid?plan=balanced&day=8');
+  await expect(page.getByRole('heading', { name: /Total worth/ })).toBeVisible();
+  const math = card(page, 'check-math');
+  await expect(math).toHaveCount(0);
+  await press(page, 'Next: First interest');
+  await expect(math).toContainText(
+    'balance × yearly rate ÷ 365 (366 in a leap year) = interest for one day',
+  );
+  await expect(math.locator('li')).toHaveText([
+    '$700.00 for 1 day: $700.00 × 0.5% ÷ 365 = 0.96¢',
+    '$200.00 for 30 days: $200.00 × 0.5% ÷ 365 = 0.274¢ a day, about 8.22¢ in all',
+  ]);
+  await expect(math).toContainText('Total for 31 days: 9.18¢, paid as 10¢');
+  // The same 10¢ as the history line.
+  await expect(page.locator('.activity__row', { hasText: 'Interest' }).first()).toContainText(
+    '$0.10',
+  );
+  await press(page, 'Next: First dividend');
+  await expect(math).toHaveCount(0);
 });

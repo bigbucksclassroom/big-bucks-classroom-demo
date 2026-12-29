@@ -14,10 +14,12 @@
 import type { Tip } from './tips';
 import {
   bothPaths,
+  MATH_DAYS,
   classHome,
   myPatience,
   planOf,
   type DaysFile,
+  type FirstInterest,
   type HomeFile,
   type PatienceFile,
   type SummaryFile,
@@ -46,6 +48,9 @@ import {
 type Result<T> = { data: T | null; error: { message: string } | null };
 
 // ---------------------------------------------------------------- files (private)
+
+/** The day the first interest shows: the snapshot after Month 2 starts. */
+const INTEREST_DAY = 36;
 
 const root = () => `${import.meta.env.BASE_URL ?? '/'}demo-data/`;
 
@@ -142,6 +147,13 @@ const ADDED: Record<string, (args: Args) => Promise<unknown>> = {
   class_home: async (args) => {
     const f = await file<HomeFile>('class-home.json');
     return classHome(f, String(args.p_account_id), snapshotDay(f.days, dayOf(args)));
+  },
+  /** The math behind the first interest, from the day it's paid; null at any other time. */
+  check_math: async (args) => {
+    const day = dayOf(args);
+    if (day < INTEREST_DAY || day >= INTEREST_DAY + MATH_DAYS) return null;
+    const all = await file<Record<string, FirstInterest>>('first-interest.json');
+    return all[String(args.p_account_id)] ?? null;
   },
   /** A student's own patience points at the newest month's end, and what earned them. */
   my_patience: async (args) =>
