@@ -1,6 +1,7 @@
 // The big moments: the quiz, the drop's choice both ways, the reveal, and the teacher view.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { DEMO_TEXT } from '../src/demo/demoText.ts';
+import { setText } from './layoutCheck';
 
 const time = (page: Page) => page.locator('.clock__time');
 const press = (page: Page, name: string) =>
@@ -165,13 +166,104 @@ test('the reveal: only at the end, and only then are its files asked for', async
   await expect(patience.locator('strong')).toHaveText(
     [698, 697, 684, 680, 680, 680].map((n) => `${n} points`),
   );
-  await expect(patience.locator('.top5__place')).toHaveText(['1', '2', '3', '4', '4', '4']);
-  await expect(patience).toContainText(DEMO_TEXT.topTies);
+  // The three on 680 points share a place, and say so to a screen reader too.
+  await expect(patience.locator('.top5__place')).toHaveText([
+    '1',
+    '2',
+    '3',
+    TIED_4,
+    TIED_4,
+    TIED_4,
+  ]);
+  await expect(patience.locator('.place__tie')).toHaveText(['4 (tie)', '4 (tie)', '4 (tie)']);
+  await expect(patience).not.toContainText('Ties share a place');
+  await expect(money.locator('.top5__place')).toHaveText(['1', '2', '3', '4', '5']);
   await expect(patience).not.toContainText('$');
   await expect(page.locator('.replay > li')).toHaveCount(6);
   await expect(page.locator('.replay > li').last()).toContainText('Slow & Steady');
   expect(secret()).toHaveLength(3);
 });
+
+/** How a shared 4th place reads in the page: what's seen (hidden from a screen reader), then what's heard. */
+const TIED_4 = '4 (tie)tied for 4th';
+
+test('the reveal: a tie by money would say so too', async ({ page }) => {
+  await page.route('**/class-results.json', async (route) => {
+    const response = await route.fetch();
+    const results = await response.json();
+    results.top[4].total = results.top[3].total;
+    await route.fulfill({ response, json: results });
+  });
+  await page.goto('./kid/reveal?plan=balanced&day=3654&choice=hold');
+  const money = page.getByRole('region', { name: DEMO_TEXT.topTitle });
+  await expect(money.locator('.top5__place')).toHaveText(['1', '2', '3', TIED_4, TIED_4]);
+});
+
+test('the teacher view: ties in the patience ranking say so', async ({ page }) => {
+  await page.goto('./teacher?day=3654');
+  const places = card(page, 'patience-board').locator('.board__place');
+  await expect(places).toHaveCount(25);
+  expect((await places.allTextContents()).slice(0, 7)).toEqual([
+    '1',
+    '2',
+    '3',
+    TIED_4,
+    TIED_4,
+    TIED_4,
+    '7',
+  ]);
+});
+
+/** The font that comes with the app, so names are as wide on every computer. */
+const ownFont = (page: Page) =>
+  page.evaluate(() => document.documentElement.style.setProperty('--bb-font-body', 'Figtree'));
+
+for (const width of [360, 390, 412, 1280])
+  test(`a tie fits on one line with its nickname, ${width} px wide`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    /** How many lines each one's words are on. */
+    const lines = (l: Locator) =>
+      l.evaluateAll((all) =>
+        all.map((e) => {
+          const range = document.createRange();
+          range.selectNodeContents(e);
+          const tops = [...range.getClientRects()].map((r) => r.top).sort((a, b) => a - b);
+          return 1 + tops.filter((t, i) => i && t - tops[i - 1] > 8).length;
+        }),
+      );
+    for (const wide of [false, true]) {
+      await page.goto('./kid/reveal?plan=funds&day=3654&choice=hold');
+      const patience = page.getByRole('region', { name: DEMO_TEXT.topPatienceTitle });
+      await expect(patience.locator('.place__tie')).toHaveCount(3);
+      await setText(page, 1, wide);
+      expect(await lines(patience.locator('.place__tie'))).toEqual([1, 1, 1]);
+      // Nicknames in the app's own font, and on a phone in a wide one too.
+      if (!wide) await ownFont(page);
+      if (!wide || width < 480)
+        expect(await lines(patience.locator('.top5__name'))).toEqual([1, 1, 1, 1, 1, 1]);
+      // The nickname is beside its place, not under it.
+      for (const li of await patience.locator('li').all()) {
+        const place = (await li.locator('.top5__place').boundingBox())!;
+        const name = (await li.locator('.top5__name').boundingBox())!;
+        expect(name.x).toBeGreaterThanOrEqual(place.x + place.width);
+        expect(name.y).toBeLessThan(place.y + place.height);
+      }
+      // On the teacher view, the widest: two figures and a tie.
+      for (const day of [400, 3654]) {
+        await page.goto(`./teacher?day=${day}`);
+        const board = card(page, 'patience-board');
+        await expect(board.locator('.place__tie').first()).toBeVisible();
+        await setText(page, 1, wide);
+        const ties = await lines(board.locator('.place__tie'));
+        expect(ties).toEqual(ties.map(() => 1));
+        // Name and nickname together: a phone has no room for those in a wide font.
+        if (wide) continue;
+        await ownFont(page);
+        const names = await lines(board.locator('.board__name'));
+        expect(names, `day ${day}`).toEqual(names.map(() => 1));
+      }
+    }
+  });
 
 test('the reveal: both top 5s side by side, and one above the other on a phone', async ({
   page,

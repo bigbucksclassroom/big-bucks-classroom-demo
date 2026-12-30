@@ -151,7 +151,6 @@ export const DEMO_TEXT = {
   resultTitle: 'Your result',
   topTitle: 'Top 5 by money',
   topPatienceTitle: 'Top 5 by patience',
-  topTies: 'Ties share a place, so there can be more than five.',
   replayTitle: 'What if the drop had come in Year 10?',
   replayIntro:
     'We ran the ten years again. This time Years 6 to 9 were smooth, and a drop of about 35% came in Year 10, Months 2 and 3. Everyone held.',

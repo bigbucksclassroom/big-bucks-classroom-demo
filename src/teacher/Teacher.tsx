@@ -5,6 +5,7 @@
 import { useEffect, useLayoutEffect, useState, type MouseEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { BadgeIcon, Icon } from '../components/Icon';
+import { Place } from '../components/Place';
 import {
   classBadges,
   classRows,
@@ -241,7 +242,9 @@ export default function Teacher() {
               {ranking.map((r) => (
                 // The list's own numbers would be wrong after a tie.
                 <li key={r.id} className="board__row" value={r.place}>
-                  <span className="board__place">{r.place}</span>
+                  <span className="board__place">
+                    <Place place={r.place} among={ranking.map((x) => x.place)} />
+                  </span>
                   <span className="board__name">
                     {r.name} <span className="roster__nick">{r.nickname}</span>
                   </span>

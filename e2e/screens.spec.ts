@@ -62,7 +62,8 @@ test.describe('on a phone', () => {
     await expect(page.getByRole('heading', { name: DEMO_TEXT.dropTitle })).toBeVisible();
     await expect(next(page)).toBeDisabled();
     await page.getByRole('button', { name: DEMO_TEXT.hold, exact: true }).click();
-    for (const words of ['Year 6 · Month 3', 'Year 8 · Month 12', 'End of Year 10']) {
+    // (Day 22, not just the month, which is right before it moves: a quick second press is ignored.)
+    for (const words of ['day 22', 'Year 8 · Month 12', 'End of Year 10']) {
       await next(page).focus();
       await page.keyboard.press('Enter');
       await expect(time(page)).toContainText(words);

@@ -117,6 +117,13 @@
   border-radius: 8px;
   background: var(--bb-page);
 }
+/* Room for "20 (tie)" in every row, so the names line up. */
+@container (min-width: 15.01rem) {
+  .board__list:has(.place__tie) .board__row {
+    grid-template-columns: 3.6rem minmax(0, 1fr) auto;
+    gap: 0.4rem;
+  }
+}
 /* Very large text on a phone: everything in a row goes under the name. */
 @container (max-width: 15rem) {
   .board__row {

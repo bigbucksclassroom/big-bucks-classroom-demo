@@ -1,0 +1,8 @@
+.place__tie {
+  white-space: nowrap;
+}
+.place__tie small {
+  font-family: var(--bb-font-body);
+  font-weight: 600;
+  font-size: 0.85rem;
+}

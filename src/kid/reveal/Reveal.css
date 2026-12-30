@@ -80,11 +80,24 @@
   grid-column: 2 / -1;
   color: var(--bb-ink-soft);
 }
+/* Room for "4 (tie)" in every row, so the nicknames line up. */
+@container (min-width: 17.01rem) {
+  .top5:has(.place__tie) li {
+    grid-template-columns: 3.2rem minmax(0, 1fr) auto;
+  }
+}
+/* On a phone, points go under the nickname, which needs the width. */
+@media (max-width: 30em) {
+  .top5:has(.place__tie) li > strong {
+    grid-column: 2;
+  }
+}
 /* Very large text on a phone: everything in a row goes under the name. */
 @container (max-width: 17rem) {
   .top5 li {
     grid-template-columns: minmax(0, 1fr);
   }
+  .top5:has(.place__tie) li > strong,
   .top5__more {
     grid-column: auto;
   }

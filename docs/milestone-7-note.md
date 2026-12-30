@@ -46,3 +46,8 @@ Good to know:
 - The reveal says why All in funds won this time, and shows the top 5 by patience next to the top 5 by
   money: nicknames and points. Everybody in a tie is listed, so there are six. The whole ranking is still
   only in the teacher view.
+
+## 7.3: ties
+
+- Students who share a place show "4 (tie)" in every ranking, and a screen reader hears "tied for 4th".
+  `src/components/Place.tsx` draws it for the reveal's two top 5s and the teacher view's patience board.

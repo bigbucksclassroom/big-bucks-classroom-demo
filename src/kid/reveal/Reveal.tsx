@@ -5,6 +5,7 @@
 import { useEffect, useState } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { DataTable } from '../../components/DataTable';
+import { Place } from '../../components/Place';
 import { BeforeYouGo } from '../../demo/BeforeYouGo';
 import { LAST, type Paths, type topPatience } from '../../demo/classData';
 import {
@@ -19,6 +20,7 @@ import {
 import { DEMO_TEXT } from '../../demo/demoText';
 import { dayFromAddress, PLANS } from '../../demo/plans';
 import { formatCents } from '../../lib/money';
+import { placesOf } from '../../lib/places';
 import { useKidView } from '../kidView';
 import { TipList } from '../tips/TipsScreen';
 import '../home/Home.css';
@@ -82,6 +84,7 @@ export default function Reveal() {
     );
 
   const { reveal, results, paths, patience } = data;
+  const byMoney = placesOf(results.top.map((r) => r.total));
   const sold = view.choice === 'sell';
   const me = sold ? view.plan.sell : view.plan.hold;
   return (
@@ -139,9 +142,9 @@ export default function Reveal() {
           </h2>
           <ol className="top5">
             {results.top.map((r, i) => (
-              <li key={r.id}>
-                <span className="top5__place" aria-hidden="true">
-                  {i + 1}
+              <li key={r.id} value={byMoney[i]}>
+                <span className="top5__place">
+                  <Place place={byMoney[i]} among={byMoney} />
                 </span>
                 <span className="top5__name">
                   {r.nickname}
@@ -162,7 +165,9 @@ export default function Reveal() {
             {patience.map((r) => (
               // The list's own numbers would be wrong after a tie.
               <li key={r.id} value={r.place}>
-                <span className="top5__place">{r.place}</span>
+                <span className="top5__place">
+                  <Place place={r.place} among={patience.map((p) => p.place)} />
+                </span>
                 <span className="top5__name">
                   {r.nickname}
                   {r.id === me && ' (you)'}
@@ -171,7 +176,6 @@ export default function Reveal() {
               </li>
             ))}
           </ol>
-          {patience.length > 5 && <p className="muted">{DEMO_TEXT.topTies}</p>}
         </section>
       </div>
 
