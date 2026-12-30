@@ -77,7 +77,7 @@ export const DEMO_TEXT = {
   go: 'Go',
   next: 'Next',
   moreClock: 'timeline and more buttons',
-  present: 'Present',
+  present: 'Present on a projector',
   stopPresenting: 'Stop presenting',
   watchDaily: 'Watch day by day',
   seeQuestions: 'see its questions',
@@ -132,7 +132,8 @@ export const DEMO_TEXT = {
     mix: 'Had savings, GICs and funds together',
   },
   boardTitle: 'Patience board',
-  boardNote: 'Only you see this ranking. Each student sees their own score, and what earned it.',
+  boardNote:
+    'Only you see the whole ranking. Each student sees their own score during the unit, and the reveal shows the top 5.',
   boardEmpty: 'Points are counted at the end of each month.',
   boardHow: 'How points work',
   boardRules: [
@@ -149,6 +150,8 @@ export const DEMO_TEXT = {
   revealPrices: 'Prices in this demo are illustrative.',
   resultTitle: 'Your result',
   topTitle: 'Top 5 by money',
+  topPatienceTitle: 'Top 5 by patience',
+  topTies: 'Ties share a place, so there can be more than five.',
   replayTitle: 'What if the drop had come in Year 10?',
   replayIntro:
     'We ran the ten years again. This time Years 6 to 9 were smooth, and a drop of about 35% came in Year 10, Months 2 and 3. Everyone held.',
@@ -159,6 +162,8 @@ export const DEMO_TEXT = {
     'Over 10 years, investing still came out ahead, but when the drop came changed the result a lot.',
   compareTitle: 'Compare the strategies',
   compareNote: 'The final total for each plan, with the same prices for everybody.',
+  compareWhy:
+    "All in funds came out on top this time because the drop recovered quickly. It doesn't always: funds can fall and stay down for years, as the Year 10 replay below shows. The right mix depends on when you'll need the money and how you'd feel in a drop.",
   comparePlan: 'Plan',
   compareHeld: 'Held',
   compareSold: 'Sold in the drop',
@@ -172,7 +177,7 @@ export const DEMO_TEXT = {
   unitSample: 'The class, the students and the prices are made up.',
   unitHowTitle: 'How a lesson works',
   unitHow:
-    'Project the teacher view, choose Present, and press Next to go to the next moment. Talk over what changed, using the questions below. Each moment makes a good 10–20 minute discussion. In this demo, each screen has its own clock, so students who are following along press Next on their own screens too. In the full version, your clock moves the whole class.',
+    'Project the teacher view, choose Present on a projector, and press Next to go to the next moment. Talk over what changed, using the questions below. Each moment makes a good 10–20 minute discussion. In this demo, each screen has its own clock, so students who are following along press Next on their own screens too. In the full version, your clock moves the whole class.',
   sponsorBy: 'Made free for schools by',
   sponsorLogo: 'Sponsor logo',
   guide: 'Teacher guide',

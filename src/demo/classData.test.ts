@@ -12,6 +12,7 @@ import {
   LAST,
   myPatience,
   patienceRanking,
+  topPatience,
   type PatienceFile,
   PATHS_DAY,
   spotlight,
@@ -231,6 +232,22 @@ describe('the results for the reveal', () => {
     );
     expect(results.slow.total).toBe(end.find((s) => s.id === results.slow.id)!.total);
     for (const r of all) expect(r.funds).toBeLessThanOrEqual(r.total);
+  });
+  it('the top 5 by patience: the teacher’s ranking at the end, with nobody in a tie left out', () => {
+    const top = topPatience(summary);
+    const ranking = patienceRanking(list, summary, LAST)!.filter((r) => r.place <= 5);
+    const by = (a: { id: string }, b: { id: string }) => a.id.localeCompare(b.id);
+    expect([...top].sort(by)).toEqual(
+      ranking.map(({ id, nickname, points, place }) => ({ id, nickname, points, place })).sort(by),
+    );
+    expect(top.map((r) => r.place)).toEqual([1, 2, 3, 4, 4, 4]);
+    // Nothing else goes with it: no names, and no money.
+    for (const r of top)
+      expect(Object.keys(r).sort()).toEqual(['id', 'nickname', 'place', 'points']);
+  });
+  it('the note under the strategies is true: All in funds came out on top', () => {
+    const held = results.strategies.map((s) => s.held);
+    expect(results.strategies.find((s) => s.held === Math.max(...held))!.plan).toBe('funds');
   });
   it('the replay: totals only, and what the reveal says about them is true', () => {
     for (const r of all) expect(Object.keys(r.replay).sort()).toEqual(['before', 'total']);

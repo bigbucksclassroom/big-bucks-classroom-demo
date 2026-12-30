@@ -4,7 +4,7 @@
 
 import { useEffect, useLayoutEffect, useState, type MouseEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { BadgeIcon } from '../components/Icon';
+import { BadgeIcon, Icon } from '../components/Icon';
 import {
   classBadges,
   classRows,
@@ -147,10 +147,10 @@ export default function Teacher() {
           <h1 className="kid__hi">{DEMO_TEXT.teacherView}</h1>
           <button
             type="button"
-            className="kid__switch teacher__present"
-            aria-pressed={presenting}
+            className="teacher__present"
             onClick={() => change('present', presenting ? null : 'on')}
           >
+            <Icon name="projector" />
             {presenting ? DEMO_TEXT.stopPresenting : DEMO_TEXT.present}
           </button>
           <Link to={`/teacher/plan${search}`} className="kid__switch">

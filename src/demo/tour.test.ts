@@ -3,7 +3,18 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { market } from '../test/data';
 import { dayFromAddress } from './plans';
-import { afterTour, ENDING, STEP_COUNT, STEPS, TOUR, tourAt, tourFrom, TOUR_TEXT } from './tour';
+import {
+  afterTour,
+  ENDING,
+  RESUME,
+  resumeFrom,
+  STEP_COUNT,
+  STEPS,
+  TOUR,
+  tourAt,
+  tourFrom,
+  TOUR_TEXT,
+} from './tour';
 
 const DOC = 'docs/tour-script.md';
 /** Run with WRITE_TOUR=1 to write the file again after changing the words. */
@@ -56,6 +67,19 @@ describe('the walkthrough', () => {
       '/kid?plan=balanced&day=2003',
     );
     for (const t of [ENDING.start, ENDING.jump]) expect(t.to).not.toMatch(/quiz=|choice=|tips=/);
+  });
+  it('a page opened from it knows the step to go back to, and only a real one', () => {
+    for (const s of STEPS) {
+      expect(resumeFrom(`?plan=balanced&resume=${s.id}`)).toBe(s);
+      expect(RESUME.words(s.n)).toBe(`You're on the tour (step ${s.n} of 11)`);
+    }
+    for (const other of ['', '?resume=99', '?resume=done', '?tour=10'])
+      expect(resumeFrom(other)).toBeNull();
+  });
+  it('says where the patience ranking is: the teacher view, and the top 5 at the reveal', () => {
+    const { words } = STEPS.find((s) => s.id === '9b')!;
+    expect(words).toContain('teacher view');
+    expect(words).toContain('the reveal shows the top 5');
   });
   it(`matches ${DOC}`, () => {
     if (process.env.WRITE_TOUR) writeFileSync(DOC, script());

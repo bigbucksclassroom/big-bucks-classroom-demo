@@ -113,7 +113,8 @@ test('Play stops at the drop, and the choice holds on every screen and on Back',
 test('the reveal: only at the end, and only then are its files asked for', async ({ page }) => {
   const asked: string[] = [];
   page.on('request', (r) => asked.push(r.url()));
-  const secret = () => asked.filter((u) => /reveal\.json|class-results\.json/.test(u));
+  const secret = () =>
+    asked.filter((u) => /reveal\.json|class-results\.json|class-summary\.json/.test(u));
   await page.goto('./kid/reveal?plan=funds&day=3000&choice=hold');
   await expect(page).toHaveURL(/\/kid\?plan=funds/);
   await expect(page.getByRole('link', { name: DEMO_TEXT.seeReveal })).toHaveCount(0);
@@ -145,12 +146,56 @@ test('the reveal: only at the end, and only then are its files asked for', async
     /^All in funds \$3,327\.10 \$1,857\.83$/,
   ])
     await expect(table.getByRole('row', { name: row })).toBeVisible();
-  await expect(page.locator('.top5 li')).toHaveCount(5);
-  await expect(page.locator('.top5 li').nth(0)).toContainText('Pixel Falcon');
-  await expect(page.locator('.top5 li').nth(1)).toContainText('Rocket Otter (you)');
+  // Why the fastest plan won, directly under the table.
+  await expect(card(page, 'strategies').locator('.table + p')).toHaveText(DEMO_TEXT.compareWhy);
+  const money = page.getByRole('region', { name: DEMO_TEXT.topTitle });
+  await expect(money.locator('li')).toHaveCount(5);
+  await expect(money.locator('li').nth(0)).toContainText('Pixel Falcon');
+  await expect(money.locator('li').nth(1)).toContainText('Rocket Otter (you)');
+  // Next to it, the same class by patience: nicknames and points, never money.
+  const patience = page.getByRole('region', { name: DEMO_TEXT.topPatienceTitle });
+  await expect(patience.locator('.top5__name')).toHaveText([
+    'Sunny Compass',
+    'Robo Raccoon',
+    'Northern Pine',
+    'Pixel Falcon',
+    'Rocket Otter (you)',
+    'Triple Scoop',
+  ]);
+  await expect(patience.locator('strong')).toHaveText(
+    [698, 697, 684, 680, 680, 680].map((n) => `${n} points`),
+  );
+  await expect(patience.locator('.top5__place')).toHaveText(['1', '2', '3', '4', '4', '4']);
+  await expect(patience).toContainText(DEMO_TEXT.topTies);
+  await expect(patience).not.toContainText('$');
   await expect(page.locator('.replay > li')).toHaveCount(6);
   await expect(page.locator('.replay > li').last()).toContainText('Slow & Steady');
-  expect(secret()).toHaveLength(2);
+  expect(secret()).toHaveLength(3);
+});
+
+test('the reveal: both top 5s side by side, and one above the other on a phone', async ({
+  page,
+}) => {
+  await page.goto('./kid/reveal?plan=balanced&day=3654&choice=hold');
+  const at = async (name: string) =>
+    (await page.getByRole('region', { name, exact: true }).boundingBox())!;
+  for (const [width, beside] of [
+    [1280, true],
+    [768, true],
+    [390, false],
+    [320, false],
+  ] as const) {
+    await page.setViewportSize({ width, height: 800 });
+    const money = await at(DEMO_TEXT.topTitle);
+    const patience = await at(DEMO_TEXT.topPatienceTitle);
+    if (beside) {
+      expect(patience.y, `${width}`).toBe(money.y);
+      expect(patience.x).toBeGreaterThan(money.x + money.width);
+    } else {
+      expect(patience.y, `${width}`).toBeGreaterThan(money.y + money.height);
+      expect(patience.x).toBe(money.x);
+    }
+  }
 });
 
 test('the teacher view: the class clock, the list, the moments and the ranking', async ({
@@ -186,7 +231,7 @@ test('the teacher view: the class clock, the list, the moments and the ranking',
     expect(asks === 2 || asks === 3).toBe(true);
   }
   await expect(page.getByText(DEMO_TEXT.moneyNote)).toBeVisible();
-  // The class's ranking is here, and nowhere a student can see.
+  // The whole class's ranking is here. Students see only the top 5, at the reveal.
   const board = card(page, 'patience-board');
   await expect(board.locator('.board__row')).toHaveCount(25);
   await expect(board).not.toContainText('$');

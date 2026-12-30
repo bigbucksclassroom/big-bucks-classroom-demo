@@ -2,7 +2,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { DEMO_TEXT } from '../src/demo/demoText.ts';
 import { FEEDBACK_URL } from '../src/demo/links.ts';
-import { DONE, ENDING, STEPS, TOUR_TEXT, tourAt } from '../src/demo/tour.ts';
+import { DONE, ENDING, RESUME, STEPS, TOUR_TEXT, tourAt } from '../src/demo/tour.ts';
 import { check, setText, SIZES, textFor } from './layoutCheck';
 
 const bubble = (page: Page) => page.getByRole('dialog');
@@ -116,6 +116,58 @@ test('closing the tour clears its quiz and choice', async ({ page }) => {
   }
   await expect(page.locator('[data-tour="you-vs-class"]')).toBeVisible();
   await expect(page.locator('[data-tour="patience-board"]')).toHaveCount(0);
+});
+
+test('the guide, opened from the tour, has a way back to the same step', async ({ page }) => {
+  const bar = page.getByRole('complementary', { name: RESUME.label });
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto(`.${tourAt('10')}`);
+    await expect(bar).toHaveCount(0);
+    await bubble(page).getByRole('link', { name: DEMO_TEXT.guideRead }).click();
+    await expect(page.locator('.guide h1')).toBeVisible();
+    await expect(bubble(page)).toHaveCount(0);
+    await expect(bar).toContainText("You're on the tour (step 10 of 11)");
+    // At the top: above the guide, and in view.
+    const at = (await bar.boundingBox())!;
+    expect(at.y + at.height).toBeLessThan((await page.locator('.guide h1').boundingBox())!.y);
+    await expect(bar).toBeInViewport({ ratio: 1 });
+    // A refresh keeps it. Paper doesn't have it.
+    await page.reload();
+    await expect(bar).toBeVisible();
+    await page.emulateMedia({ media: 'print' });
+    await expect(bar).toBeHidden();
+    await page.emulateMedia({ media: 'screen' });
+    await bar.getByRole('link', { name: 'Resume the tour' }).click();
+    await expect(bubble(page)).toContainText(TOUR_TEXT.count(10));
+    await shown(page, 'unit-plan', 'back on step 10');
+    expect(new URL(page.url()).search).toBe(new URL(tourAt('10'), 'http://x').search);
+  }
+  // On to the unit plan by way of the teacher view: still on the tour.
+  await page.goto('./teacher/guide?resume=10');
+  await page.getByRole('link', { name: DEMO_TEXT.unitBack }).click();
+  await page.getByRole('link', { name: DEMO_TEXT.unitPlan }).click();
+  await expect(page.locator('.unit__one')).toHaveCount(9);
+  await expect(bar).toContainText("You're on the tour (step 10 of 11)");
+});
+
+test('the guide and the unit plan, opened normally, have no tour bar', async ({ page }) => {
+  await page.goto('./teacher?day=1908');
+  for (const name of [DEMO_TEXT.unitPlan, DEMO_TEXT.guide]) {
+    await page.getByRole('link', { name, exact: true }).click();
+    await expect(page.locator('.unit h1')).toBeVisible();
+    await expect(page.locator('.resume')).toHaveCount(0);
+    await page.goBack();
+  }
+  // Nor after leaving the tour, or with a step that isn't one.
+  await page.goto(`.${tourAt('10')}`);
+  await press(page, TOUR_TEXT.skip);
+  await page.getByRole('link', { name: DEMO_TEXT.guideRead }).click();
+  await expect(page.locator('.guide h1')).toBeVisible();
+  await expect(page.locator('.resume')).toHaveCount(0);
+  await page.goto('./teacher/guide?resume=99');
+  await expect(page.locator('.guide h1')).toBeVisible();
+  await expect(page.locator('.resume')).toHaveCount(0);
 });
 
 test('a refresh stays on the step; Back, the browser’s Back, and skipping', async ({ page }) => {

@@ -130,8 +130,18 @@ for (const { width, height } of [
     await page.setViewportSize({ width, height });
     await page.goto('./teacher?day=1878');
     const button = page.getByRole('button', { name: DEMO_TEXT.present, exact: true });
-    await button.click();
+    // A button that looks like one, with a picture of a screen that a screen reader skips.
+    await expect(button.locator('svg[aria-hidden="true"]')).toBeVisible();
+    const colour = (l: Locator) => l.evaluate((e) => getComputedStyle(e).backgroundColor);
+    expect(await colour(button)).not.toBe(await colour(page.locator('.kid__top')));
+    expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    await button.focus();
+    await page.keyboard.press('Enter');
     await expect(page).toHaveURL(/present=on/);
+    // The name says what a press does now, so there's no pressed state to contradict it.
+    const stop = page.getByRole('button', { name: DEMO_TEXT.stopPresenting, exact: true });
+    await expect(stop).toBeFocused();
+    await expect(stop).not.toHaveAttribute('aria-pressed');
     const size = (l: Locator) =>
       l.first().evaluate((e) => parseFloat(getComputedStyle(e).fontSize) / window.innerHeight);
     // Big enough for the back row: a label is at least 1/40 of the screen's height, the clock 1/20.

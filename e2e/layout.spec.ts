@@ -132,6 +132,9 @@ for (const size of SIZES) {
     await page.goto('./teacher/guide');
     await expect(page.locator('.guide table')).toHaveCount(3);
     await everyText(page, `guide-${size.name}`);
+    await page.goto('./teacher/guide?resume=10');
+    await expect(page.locator('.resume')).toBeVisible();
+    await everyText(page, `guide-resume-${size.name}`);
   });
 
   test(`the teacher view fits at ${size.name}`, async ({ page }) => {

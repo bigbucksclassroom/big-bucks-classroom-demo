@@ -1,16 +1,17 @@
 // The reveal, at End of Year 10: what the years were shaped like, both paths' totals, the top 5 by
-// money, and the same class if the drop had come in Year 10 instead. Its two files (the only one
-// with real years in it, and the results) load here and nowhere else.
+// money and by patience, and the same class if the drop had come in Year 10 instead. Its files (the
+// only one with real years in it, the results, and the class's points) load here and nowhere else.
 
 import { useEffect, useState } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { DataTable } from '../../components/DataTable';
 import { BeforeYouGo } from '../../demo/BeforeYouGo';
-import { LAST, type Paths } from '../../demo/classData';
+import { LAST, type Paths, type topPatience } from '../../demo/classData';
 import {
   demoRead,
   demoResults,
   demoReveal,
+  demoTopPatience,
   type ClassResult,
   type Results,
   type Reveal as RevealFile,
@@ -27,6 +28,7 @@ interface Loaded {
   reveal: RevealFile;
   results: Results;
   paths: Paths;
+  patience: ReturnType<typeof topPatience>;
 }
 
 export default function Reveal() {
@@ -39,10 +41,15 @@ export default function Reveal() {
   useEffect(() => {
     if (!ready) return;
     let live = true;
-    Promise.all([demoReveal(), demoResults(), demoRead<Paths>('both_paths', view.who)]).then(
-      ([reveal, results, paths]) => {
+    Promise.all([
+      demoReveal(),
+      demoResults(),
+      demoRead<Paths>('both_paths', view.who),
+      demoTopPatience(),
+    ]).then(
+      ([reveal, results, paths, patience]) => {
         if (!live) return;
-        if (paths.data) setData({ reveal, results, paths: paths.data });
+        if (paths.data) setData({ reveal, results, paths: paths.data, patience });
         else setFailed(true);
       },
       () => live && setFailed(true),
@@ -74,7 +81,7 @@ export default function Reveal() {
       <div aria-busy="true" aria-label={DEMO_TEXT.loading} />
     );
 
-  const { reveal, results, paths } = data;
+  const { reveal, results, paths, patience } = data;
   const sold = view.choice === 'sell';
   const me = sold ? view.plan.sell : view.plan.hold;
   return (
@@ -122,28 +129,51 @@ export default function Reveal() {
             ],
           }))}
         />
+        <p>{DEMO_TEXT.compareWhy}</p>
       </section>
 
-      <section className="card" aria-labelledby="h-top">
-        <h2 id="h-top" className="card__title">
-          {DEMO_TEXT.topTitle}
-        </h2>
-        <ol className="top5">
-          {results.top.map((r, i) => (
-            <li key={r.id}>
-              <span className="top5__place" aria-hidden="true">
-                {i + 1}
-              </span>
-              <span className="top5__name">
-                {r.nickname}
-                {r.id === me && ' (you)'}
-              </span>
-              <strong>{formatCents(r.total)}</strong>
-              <span className="top5__more">{formatCents(r.funds)} of it in funds</span>
-            </li>
-          ))}
-        </ol>
-      </section>
+      <div className="reveal__tops">
+        <section className="card" aria-labelledby="h-top">
+          <h2 id="h-top" className="card__title">
+            {DEMO_TEXT.topTitle}
+          </h2>
+          <ol className="top5">
+            {results.top.map((r, i) => (
+              <li key={r.id}>
+                <span className="top5__place" aria-hidden="true">
+                  {i + 1}
+                </span>
+                <span className="top5__name">
+                  {r.nickname}
+                  {r.id === me && ' (you)'}
+                </span>
+                <strong>{formatCents(r.total)}</strong>
+                <span className="top5__more">{formatCents(r.funds)} of it in funds</span>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section className="card" aria-labelledby="h-top-patience">
+          <h2 id="h-top-patience" className="card__title">
+            {DEMO_TEXT.topPatienceTitle}
+          </h2>
+          <ol className="top5">
+            {patience.map((r) => (
+              // The list's own numbers would be wrong after a tie.
+              <li key={r.id} value={r.place}>
+                <span className="top5__place">{r.place}</span>
+                <span className="top5__name">
+                  {r.nickname}
+                  {r.id === me && ' (you)'}
+                </span>
+                <strong>{r.points} points</strong>
+              </li>
+            ))}
+          </ol>
+          {patience.length > 5 && <p className="muted">{DEMO_TEXT.topTies}</p>}
+        </section>
+      </div>
 
       <section className="card" aria-labelledby="h-replay">
         <h2 id="h-replay" className="card__title">

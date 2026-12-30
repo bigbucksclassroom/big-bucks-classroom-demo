@@ -1,0 +1,27 @@
+.resume {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem 1rem;
+  padding: 0.5rem var(--pad);
+  background: var(--bb-purple);
+  color: var(--bb-white);
+  font-weight: 600;
+}
+.resume p {
+  margin: 0;
+}
+/* It stays in view down the page, where there's room to spare: the same rule as the class clock. */
+@media (min-width: 760px) and (min-height: 700px) {
+  .resume {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+}
+@media print {
+  .resume {
+    display: none;
+  }
+}

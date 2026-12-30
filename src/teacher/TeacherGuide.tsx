@@ -5,7 +5,9 @@ import { Link, useLocation } from 'react-router-dom';
 import { DataTable } from '../components/DataTable';
 import { Sponsor } from '../components/Sponsor';
 import { DEMO_TEXT } from '../demo/demoText';
+import { ResumeTour } from '../demo/ResumeTour';
 import { GUIDE, type Block } from './guideText';
+import { useStartAtTop } from './useStartAtTop';
 import './UnitPlan.css';
 import './TeacherGuide.css';
 
@@ -49,6 +51,7 @@ function Part({ b, under }: { b: Block; under: string }) {
 
 export default function TeacherGuide() {
   const { search } = useLocation();
+  useStartAtTop();
   // What each table is called: the heading it's under.
   const heading = (i: number) =>
     GUIDE.slice(0, i).reduce(
@@ -56,23 +59,26 @@ export default function TeacherGuide() {
       '',
     );
   return (
-    <main className="unit guide">
-      <div className="unit__bar">
-        <Link to={`/teacher${search}`} className="btn btn--soft">
-          {DEMO_TEXT.unitBack}
-        </Link>
-        <button type="button" className="btn" onClick={() => window.print()}>
-          {DEMO_TEXT.unitPrint}
-        </button>
-      </div>
-      <article className="guide__text" data-tour="teacher-guide">
-        {GUIDE.map((b, i) => (
-          <Fragment key={i}>
-            <Part b={b} under={heading(i)} />
-          </Fragment>
-        ))}
-      </article>
-      <Sponsor />
-    </main>
+    <>
+      <ResumeTour />
+      <main className="unit guide">
+        <div className="unit__bar">
+          <Link to={`/teacher${search}`} className="btn btn--soft">
+            {DEMO_TEXT.unitBack}
+          </Link>
+          <button type="button" className="btn" onClick={() => window.print()}>
+            {DEMO_TEXT.unitPrint}
+          </button>
+        </div>
+        <article className="guide__text" data-tour="teacher-guide">
+          {GUIDE.map((b, i) => (
+            <Fragment key={i}>
+              <Part b={b} under={heading(i)} />
+            </Fragment>
+          ))}
+        </article>
+        <Sponsor />
+      </main>
+    </>
   );
 }

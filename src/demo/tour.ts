@@ -47,7 +47,7 @@ export interface Step {
   tag: string;
   at: string;
   anchor: keyof typeof TOUR;
-  /** One more line, a link that leaves the tour. */
+  /** One more line, a link to a page with a way back to this step. */
   link?: { lead: string; words: string; to: string };
   /** The part shown can be pressed. Everywhere else the page is locked. */
   live?: boolean;
@@ -158,7 +158,7 @@ export const STEPS: Step[] = [
     n: 9,
     title: 'What students see',
     words:
-      'Students see how they compare with the class average, and their own patience score. The ranking stays in your teacher view.',
+      'Students see how they compare with the class average, and their own patience score. The full ranking is in your teacher view, and the reveal shows the top 5.',
     tag: 'Supports the grade 8 outcomes',
     at: '/kid?plan=balanced&day=2003&choice=hold&quiz=111&tips=off',
     anchor: 'class-cards',
@@ -214,6 +214,19 @@ export function tourAt(id: string): string {
   const at = STEPS.find((s) => s.id === id)?.at ?? '/next';
   return `${at}${at.includes('?') ? '&' : '?'}tour=${id}`;
 }
+
+/** The bar on a page opened from the tour, back to the step it was opened from ("&resume=10"). */
+export const RESUME = {
+  label: 'Tour',
+  words: (n: number) => `You're on the tour (step ${n} of ${STEP_COUNT})`,
+  button: 'Resume the tour',
+} as const;
+export const resumeAt = (to: string, id: string) => `${to}?resume=${id}`;
+export function resumeFrom(search: string): Step | null {
+  const id = new URLSearchParams(search).get('resume');
+  return STEPS.find((s) => s.id === id) ?? null;
+}
+
 /** The address to stay on when the tour closes: its sample answers, choice and switches go with it. */
 export function afterTour(pathname: string, search: string): string {
   const q = new URLSearchParams(search);

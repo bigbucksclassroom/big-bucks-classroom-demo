@@ -127,6 +127,18 @@ export function patienceRanking(
     }))
     .sort((a, b) => a.place - b.place || a.name.localeCompare(b.name));
 }
+/** The reveal's top 5 by patience: nicknames and points at the end. Everybody in a tie is in it, so
+ *  it can be more than five. */
+export const topPatience = (summary: SummaryFile): Omit<Ranked, 'name'>[] =>
+  summary.students
+    .map((s) => ({
+      id: s.id,
+      nickname: s.nickname,
+      points: s.points.at(-1)!,
+      place: s.place.at(-1)!,
+    }))
+    .filter((r) => r.place <= 5)
+    .sort((a, b) => a.place - b.place || a.nickname.localeCompare(b.nickname));
 export const planOf = (id: string) => PLANS.find((p) => p.hold === id || p.sell === id);
 
 // ---------------------------------------------------------------- the teacher's class list

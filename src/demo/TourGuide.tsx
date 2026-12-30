@@ -8,7 +8,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { rememberInflation } from '../kid/learn/inflationSwitch';
 import { DEMO_TEXT } from './demoText';
 import { FeedbackLink } from './FeedbackLink';
-import { afterTour, DONE, ENDING, STEPS, TOUR_TEXT, tourAt, tourFrom } from './tour';
+import { afterTour, DONE, ENDING, resumeAt, STEPS, TOUR_TEXT, tourAt, tourFrom } from './tour';
 import './TourGuide.css';
 
 const GAP = 12;
@@ -150,7 +150,7 @@ export function TourGuide() {
               {step.link && (
                 <p>
                   {step.link.lead}{' '}
-                  <Link className="tour__link" to={step.link.to}>
+                  <Link className="tour__link" to={resumeAt(step.link.to, step.id)}>
                     {step.link.words}
                   </Link>
                 </p>

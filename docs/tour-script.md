@@ -67,7 +67,7 @@ See the whole class at a glance, with questions ready for each big moment. In th
 
 ## Step 9 of 11, part 2 of 2: What students see
 
-Students see how they compare with the class average, and their own patience score. The ranking stays in your teacher view.
+Students see how they compare with the class average, and their own patience score. The full ranking is in your teacher view, and the reveal shows the top 5.
 
 **Curriculum tag:** Supports the grade 8 outcomes
 

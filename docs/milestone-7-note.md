@@ -37,3 +37,12 @@ Good to know:
 - The tour's bubble stays at the bottom of the screen, with Skip, Back and Next in one place on every step.
 - Points for holding are counted when the drop is over (the end of Year 6, Month 8). Until then a line
   under the score says so.
+
+## 7.2: the way back to the tour, and the reveal
+
+- The teacher guide and unit plan have a bar at the top, "You're on the tour (step 10 of 11)", when they
+  were opened from the tour (`resume=10` in the address). `src/demo/ResumeTour.tsx` draws it.
+- Present is a button with a screen on it, "Present on a projector". It shows on wide screens only.
+- The reveal says why All in funds won this time, and shows the top 5 by patience next to the top 5 by
+  money: nicknames and points. Everybody in a tie is listed, so there are six. The whole ranking is still
+  only in the teacher view.

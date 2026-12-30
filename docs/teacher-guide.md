@@ -94,7 +94,7 @@ You control one class clock, so everyone lives through the same 10 years togethe
 
 **Don’t spoil it:** the years are disguised on purpose. Keep the real decade to yourself until the reveal; guessing it is half the fun.
 
-**The patience board** rewards holding through drops, not having the most money. Each student sees only their own score; the class ranking is in your teacher view. If students ask why the richest student isn’t on top, that’s a discussion worth having: smart or lucky?
+**The patience board** rewards holding through drops, not having the most money. Each student sees their own score during the unit; the reveal shows the top 5 by patience next to the top 5 by money. If students ask why the richest student isn’t on top, that’s a discussion worth having: smart or lucky?
 
 A question worth asking at the reveal: the Saver who sold in the drop ends with more dollars than the $1,000 they started with, but those dollars buy less than $1,000 did in Year 1. Did they gain or lose? It’s the clearest way to show what inflation does.
 

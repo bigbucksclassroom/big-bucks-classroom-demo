@@ -5,15 +5,18 @@ import { Link, useLocation } from 'react-router-dom';
 import { demoRead } from '../demo/demoData';
 import { Sponsor } from '../components/Sponsor';
 import { DEMO_TEXT } from '../demo/demoText';
+import { ResumeTour } from '../demo/ResumeTour';
 import { whenAndWhat } from '../demo/lessonMap';
 import type { Moment } from '../demo/moments';
 import { PLANS } from '../demo/plans';
 import { QUESTIONS } from './questions';
 import { UNIT } from './unitPlanText';
+import { useStartAtTop } from './useStartAtTop';
 import './UnitPlan.css';
 
 export default function UnitPlan() {
   const { search } = useLocation();
+  useStartAtTop();
   const [moments, setMoments] = useState<Moment[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [tries, setTries] = useState(0);
@@ -45,51 +48,54 @@ export default function UnitPlan() {
     );
 
   return (
-    <main className="unit">
-      <div className="unit__bar">
-        <Link to={`/teacher${search}`} className="btn btn--soft">
-          {DEMO_TEXT.unitBack}
-        </Link>
-        <button type="button" className="btn" onClick={() => window.print()}>
-          {DEMO_TEXT.unitPrint}
-        </button>
-      </div>
-      <p className="unit__guide">
-        {DEMO_TEXT.guideNew} <Link to={`/teacher/guide${search}`}>{DEMO_TEXT.guideRead}</Link>
-      </p>
-      <header className="unit__head">
-        <p className="unit__app">{DEMO_TEXT.name}</p>
-        <h1>{DEMO_TEXT.unitPlan}</h1>
-        <p>{DEMO_TEXT.unitIntro}</p>
-        <p className="unit__small">{DEMO_TEXT.unitSample}</p>
-        <p className="unit__small">{DEMO_TEXT.unitDraft}</p>
-      </header>
-      <section className="unit__how" aria-labelledby="h-how">
-        <h2 id="h-how">{DEMO_TEXT.unitHowTitle}</h2>
-        <p>{DEMO_TEXT.unitHow}</p>
-      </section>
-      <ol className="unit__list" data-tour="unit-plan">
-        {moments.map((m) => (
-          <li key={m.id} className="unit__one">
-            <h2>{whenAndWhat(m)}</h2>
-            <p>
-              <strong>{DEMO_TEXT.unitHappens}:</strong> {UNIT[m.id].happens}
-            </p>
-            <p>
-              <strong>{DEMO_TEXT.unitDiscuss}:</strong>
-            </p>
-            <ul>
-              {QUESTIONS[m.id].map((q) => (
-                <li key={q}>{q}</li>
-              ))}
-            </ul>
-            <p>
-              <strong>{DEMO_TEXT.unitTag}:</strong> {UNIT[m.id].tag}
-            </p>
-          </li>
-        ))}
-      </ol>
-      <Sponsor />
-    </main>
+    <>
+      <ResumeTour />
+      <main className="unit">
+        <div className="unit__bar">
+          <Link to={`/teacher${search}`} className="btn btn--soft">
+            {DEMO_TEXT.unitBack}
+          </Link>
+          <button type="button" className="btn" onClick={() => window.print()}>
+            {DEMO_TEXT.unitPrint}
+          </button>
+        </div>
+        <p className="unit__guide">
+          {DEMO_TEXT.guideNew} <Link to={`/teacher/guide${search}`}>{DEMO_TEXT.guideRead}</Link>
+        </p>
+        <header className="unit__head">
+          <p className="unit__app">{DEMO_TEXT.name}</p>
+          <h1>{DEMO_TEXT.unitPlan}</h1>
+          <p>{DEMO_TEXT.unitIntro}</p>
+          <p className="unit__small">{DEMO_TEXT.unitSample}</p>
+          <p className="unit__small">{DEMO_TEXT.unitDraft}</p>
+        </header>
+        <section className="unit__how" aria-labelledby="h-how">
+          <h2 id="h-how">{DEMO_TEXT.unitHowTitle}</h2>
+          <p>{DEMO_TEXT.unitHow}</p>
+        </section>
+        <ol className="unit__list" data-tour="unit-plan">
+          {moments.map((m) => (
+            <li key={m.id} className="unit__one">
+              <h2>{whenAndWhat(m)}</h2>
+              <p>
+                <strong>{DEMO_TEXT.unitHappens}:</strong> {UNIT[m.id].happens}
+              </p>
+              <p>
+                <strong>{DEMO_TEXT.unitDiscuss}:</strong>
+              </p>
+              <ul>
+                {QUESTIONS[m.id].map((q) => (
+                  <li key={q}>{q}</li>
+                ))}
+              </ul>
+              <p>
+                <strong>{DEMO_TEXT.unitTag}:</strong> {UNIT[m.id].tag}
+              </p>
+            </li>
+          ))}
+        </ol>
+        <Sponsor />
+      </main>
+    </>
   );
 }

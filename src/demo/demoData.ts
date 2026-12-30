@@ -18,6 +18,7 @@ import {
   MATH_DAYS,
   classHome,
   myPatience,
+  topPatience,
   planOf,
   type DaysFile,
   type FirstInterest,
@@ -292,10 +293,13 @@ export interface Reveal {
 }
 /**
  * The end-of-unit reveal, the only file that names real years. Loaded on its own, and only by the
- * reveal screen. So are the results: the top 5 by money, and the replay's final totals.
+ * reveal screen. So are the results: the top 5 by money, and the replay's final totals. The top 5 by
+ * patience comes from the teacher view's file.
  */
 export const demoReveal = () => file<Reveal>('reveal.json');
 export const demoResults = () => file<Results>('class-results.json');
+export const demoTopPatience = async () =>
+  topPatience(await file<SummaryFile>('class-summary.json'));
 
 export interface ClassResult {
   id: string;
