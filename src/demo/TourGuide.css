@@ -44,6 +44,11 @@
 html:has(.tour) {
   overflow-y: scroll;
 }
+/* The tour does its own scrolling: the browser's adjustments would push the part shown off the top. */
+html:has(.tour),
+html:has(.tour) body {
+  overflow-anchor: none;
+}
 .tour__bubble p {
   margin: 0;
   line-height: 1.45;

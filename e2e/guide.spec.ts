@@ -206,40 +206,44 @@ for (const size of [...SIZES, { name: 'projector', width: 1920, height: 1080 }])
 
 for (const size of [...SIZES, { name: 'projector', width: 1920, height: 1080 }])
   test(`Skip, Back and Next stay in one place, at ${size.name}`, async ({ page }) => {
-    test.setTimeout(120_000);
+    test.setTimeout(240_000);
     await page.setViewportSize({ width: size.width, height: size.height });
-    for (const text of textFor(size.width)) {
-      let first: string | undefined;
-      let backAt = '';
-      await page.goto(`.${tourAt(STEPS[0].id)}`);
-      await setText(page, text.scale);
-      for (const s of STEPS) {
-        await expect(bubble(page)).toContainText(s.words);
-        const at = async (name: string) => {
-          const b = (await bubble(page).getByRole('button', { name, exact: true }).boundingBox())!;
-          return [b.x, b.y, b.width, b.height].map(Math.round).join(' ');
-        };
-        await shown(page, s.anchor, `step ${s.id}, ${text.name}`);
-        // Step 1 has nothing to go back to.
-        const back = s.n === 1 ? '' : await at(TOUR_TEXT.back);
-        const now = [await at(TOUR_TEXT.skip), await at(TOUR_TEXT.next)].join(' | ');
-        first ??= now;
-        expect(now, `step ${s.id}, ${text.name}`).toBe(first);
-        if (s.id === '2') backAt = back;
-        else if (back) expect(back, `Back on step ${s.id}, ${text.name}`).toBe(backAt);
-        await press(page, TOUR_TEXT.next);
+    for (const text of textFor(size.width))
+      for (const wide of [false, true]) {
+        let first: string | undefined;
+        let backAt = '';
+        await page.goto(`.${tourAt(STEPS[0].id)}`);
+        await setText(page, text.scale, wide);
+        for (const s of STEPS) {
+          await expect(bubble(page)).toContainText(s.words);
+          const at = async (name: string) => {
+            const b = (await bubble(page)
+              .getByRole('button', { name, exact: true })
+              .boundingBox())!;
+            return [b.x, b.y, b.width, b.height].map(Math.round).join(' ');
+          };
+          await shown(page, s.anchor, `step ${s.id}, ${text.name}${wide ? ', wide' : ''}`);
+          // Step 1 has nothing to go back to.
+          const back = s.n === 1 ? '' : await at(TOUR_TEXT.back);
+          const now = [await at(TOUR_TEXT.skip), await at(TOUR_TEXT.next)].join(' | ');
+          first ??= now;
+          expect(now, `step ${s.id}, ${text.name}${wide ? ', wide' : ''}`).toBe(first);
+          if (s.id === '2') backAt = back;
+          else if (back)
+            expect(back, `Back on step ${s.id}, ${text.name}${wide ? ', wide' : ''}`).toBe(backAt);
+          await press(page, TOUR_TEXT.next);
+        }
+        // The end has no Next, and nothing else is where it was.
+        await expect(bubble(page)).toContainText(ENDING.title);
+        const [x, y, w, h] = first!.split(' | ')[1].split(' ').map(Number);
+        expect(
+          await page.evaluate(
+            ([px, py]) =>
+              document.elementFromPoint(px, py)?.closest('button, a')?.textContent ?? null,
+            [x + w / 2, y + h / 2],
+          ),
+        ).toBeNull();
       }
-      // The end has no Next, and nothing else is where it was.
-      await expect(bubble(page)).toContainText(ENDING.title);
-      const [x, y, w, h] = first!.split(' | ')[1].split(' ').map(Number);
-      expect(
-        await page.evaluate(
-          ([px, py]) =>
-            document.elementFromPoint(px, py)?.closest('button, a')?.textContent ?? null,
-          [x + w / 2, y + h / 2],
-        ),
-      ).toBeNull();
-    }
   });
 
 const tip = (page: Page) => page.locator('[data-tour="tip"]');
