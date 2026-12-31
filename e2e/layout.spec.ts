@@ -232,7 +232,7 @@ for (const size of SIZES)
 
 test(`the money's-worth panel, opened, fits at every size`, async ({ page }) => {
   test.setTimeout(240_000);
-  await page.goto(at('', 3654) + '&choice=hold');
+  await page.goto(at('', 3654, 'funds') + '&choice=hold');
   await page.locator('[data-tour="inflation-switch"]').click();
   for (const size of SIZES) {
     await page.setViewportSize({ width: size.width, height: size.height });
@@ -242,6 +242,10 @@ test(`the money's-worth panel, opened, fits at every size`, async ({ page }) => 
   // An iPhone, the narrowest that still shows it as a table: nothing scrolls, in the app's own font.
   await page.setViewportSize({ width: 375, height: 812 });
   await check(page, 'worth-iphone', 1, false);
+  // Whatever the phone's own font is.
+  await page.addStyleTag({
+    content: ':root { --bb-font-body: Verdana, "DejaVu Sans", sans-serif; }',
+  });
   const table = page.locator('.infl__panel .table');
   await expect(table.locator('thead')).toBeVisible();
   expect(await table.evaluate((t) => t.scrollWidth - t.clientWidth)).toBe(0);

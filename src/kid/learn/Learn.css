@@ -52,10 +52,11 @@
   font-size: 1.1rem;
 }
 
-/* Four columns of figures fit on most phones. With an unusually wide font, the table scrolls, not
-   the page. */
+/* Four columns of figures fit on most phones. The app's own font is the
+   same width on every device; if it can't load, the table scrolls, not the page. */
 .infl__panel .table {
   overflow-x: auto;
+  font-family: var(--bb-font-heading);
 }
 .infl__panel .table :is(th, td) {
   padding-inline: 0.3rem;
@@ -68,7 +69,16 @@
     padding-inline: 0.6rem;
   }
   .infl__panel .table {
-    font-size: 0.9rem;
+    font-size: 0.875rem;
+  }
+  .infl__panel .table :is(th, td) {
+    padding-inline: 0.25rem;
+  }
+  .infl__panel .table tr > :first-child {
+    padding-left: 0;
+  }
+  .infl__panel .table tr > :last-child {
+    padding-right: 0;
   }
 }
 /* Where DataTable makes each row a list, "1%" needs to say what it is. */
