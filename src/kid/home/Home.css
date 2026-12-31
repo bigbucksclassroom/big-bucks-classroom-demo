@@ -5,7 +5,7 @@
 .home {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: 'hero' 'me' 'banner' 'class' 'savings' 'gics' 'funds' 'activity' 'learn';
+  grid-template-areas: 'hero' 'me' 'banner' 'class' 'left' 'funds' 'activity' 'learn';
   gap: 1rem;
   max-width: 1100px;
   margin: 0 auto;
@@ -18,14 +18,10 @@
       'me me'
       'banner banner'
       'class class'
-      'savings funds'
-      'gics funds'
+      'left funds'
       'activity activity'
       'learn learn';
     align-items: start;
-  }
-  .home__funds {
-    align-self: stretch;
   }
 }
 
@@ -53,11 +49,11 @@
 .home__learn {
   grid-area: learn;
 }
-.home__savings {
-  grid-area: savings;
-}
-.home__gics {
-  grid-area: gics;
+.home__left {
+  grid-area: left;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
 }
 .home__funds {
   grid-area: funds;

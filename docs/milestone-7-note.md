@@ -51,3 +51,14 @@ Good to know:
 
 - Students who share a place show "4 (tie)" in every ranking, and a screen reader hears "tied for 4th".
   `src/components/Place.tsx` draws it for the reveal's two top 5s and the teacher view's patience board.
+
+## 7.4: the late drop, what money is worth, and two layout fixes
+
+- "What if the drop had come in Year 10?" is one table: the real run, the late drop, and the difference.
+  The differences come from the generator (`replay.difference` in `class-results.json`).
+- "What is my money really worth?" opens a panel: what inflation is, then how far prices are up so far
+  (`prices_up` in `class-home.json`) and what the total buys because of it.
+- The teacher view's patience ranking comes right after Class at a glance, and says "No patience points
+  yet" until somebody has some (the end of Year 1, Month 6).
+- Home's cards are two separate columns on a wide screen, so the gap between Savings and GICs never
+  changes. `e2e/layout.spec.ts` measures it at every size, from the first day to the last.

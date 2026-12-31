@@ -15,6 +15,9 @@ export const TEXT = {
   simplerNote: 'Larger numbers and less detail. You can switch back at any time.',
   // Inflation: a question, and a Show / Hide tag.
   reallyWorth: 'What is my money really worth?',
+  worthWhy:
+    'Inflation means prices rise over time, so the same money buys a little less each year.',
+  soFar: 'So far',
   show: 'Show',
   hide: 'Hide',
   // What-if
@@ -102,6 +105,6 @@ export const gicsGrowing = (n: number) =>
     ? `GIC interest is paid when each GIC matures. ${n === 1 ? '1 is' : `${n} are`} still growing.`
     : null;
 
-/** Under the total: what it buys, in Year 1 money. */
-export const yearOneLine = (total: number, yearOne: number) =>
-  `Your ${formatCents(total)} buys what ${formatCents(yearOne)} bought in Year 1.`;
+/** So far: how much prices are up (in percent, to one decimal), and what the total buys because of it. */
+export const yearOneLine = (up: number, total: number, yearOne: number) =>
+  `Prices are up ${up === 0 && total !== yearOne ? 'less than 0.1' : up}% since Year 1, so your ${formatCents(total)} buys what ${formatCents(yearOne)} did then.`;

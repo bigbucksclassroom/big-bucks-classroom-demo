@@ -10,6 +10,7 @@ export function DataTable({
   heads,
   rows,
   wordy = false,
+  wide = false,
 }: {
   /** What it is, for a screen reader. */
   name: string;
@@ -18,9 +19,11 @@ export function DataTable({
   rows: { key: string; cells: ReactNode[] }[];
   /** Sentences in its cells, not figures: it needs more room before it's a table. */
   wordy?: boolean;
+  /** Several columns with long names: it needs more room too. */
+  wide?: boolean;
 }) {
   return (
-    <div className={wordy ? 'table table--wordy' : 'table'}>
+    <div className={`table${wordy ? ' table--wordy' : ''}${wide ? ' table--wide' : ''}`}>
       <table role="table" aria-label={name}>
         <thead role="rowgroup">
           <tr role="row">

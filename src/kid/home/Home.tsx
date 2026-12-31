@@ -9,7 +9,8 @@
 //   funds       the mix and all three funds' last market day, with sparklines
 //   activity    the last 5 lines, and "See all"
 //
-// One column on phones, two from 840 px. In the demo, choices save nothing.
+// One column on phones, two from 840 px: savings and GICs on the left, funds on the right, each as tall
+// as it needs to be. In the demo, choices save nothing.
 
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -84,8 +85,10 @@ export default function Home() {
       </div>
       <MeCard />
       <ClassCards />
-      <SavingsCard data={data} />
-      <GicCard data={data} />
+      <div className="home__left">
+        <SavingsCard data={data} />
+        <GicCard data={data} />
+      </div>
       <FundsCard data={data} />
       <section className="card home__activity" aria-labelledby="h-activity">
         <div className="card__head">

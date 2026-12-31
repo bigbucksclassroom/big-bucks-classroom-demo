@@ -190,6 +190,57 @@ for (const size of SIZES)
     }
   });
 
+for (const size of SIZES)
+  test(`Home: Savings and GICs stay the same distance apart, all ten years, at ${size.name}`, async ({
+    page,
+  }) => {
+    test.setTimeout(120_000);
+    await page.setViewportSize({ width: size.width, height: size.height });
+    const gaps: number[] = [];
+    // Before, during and after the drop, with few GICs and many, held and sold.
+    for (const [plan, day, choice] of [
+      ['balanced', 1, ''],
+      ['balanced', 8, ''],
+      ['balanced', 372, ''],
+      ['funds', 1002, ''],
+      ['saver', 1870, ''],
+      ['balanced', 1907, ''],
+      ['funds', 1907, 'sell'],
+      ['balanced', 2619, 'hold'],
+      ['saver', 3290, 'sell'],
+      ['balanced', 3654, 'hold'],
+    ] as const) {
+      await page.goto(at('', day, plan) + (choice && `&choice=${choice}`));
+      await expect(page.locator('.home__funds')).toBeVisible();
+      await page.waitForLoadState('networkidle');
+      // All in one go, so nothing can move in between.
+      const [savings, gics, funds] = await page.evaluate(() =>
+        ['savings', 'gics', 'funds'].map((name) => {
+          const r = document.querySelector(`.home__${name}`)!.getBoundingClientRect();
+          return { x: r.x, y: r.y, width: r.width, height: r.height };
+        }),
+      );
+      gaps.push(Math.round(gics.y - (savings.y + savings.height)));
+      expect(gics.x).toBe(savings.x);
+      if (size.width >= 840) {
+        expect(funds.y).toBeCloseTo(savings.y, 0);
+        expect(funds.x).toBeGreaterThan(savings.x + savings.width);
+      } else expect(funds.y).toBeGreaterThan(gics.y + gics.height);
+    }
+    expect(gaps).toEqual(gaps.map(() => 16));
+  });
+
+test(`the money's-worth panel, opened, fits at every size`, async ({ page }) => {
+  test.setTimeout(240_000);
+  await page.goto(at('', 3654) + '&choice=hold');
+  await page.locator('[data-tour="inflation-switch"]').click();
+  for (const size of SIZES) {
+    await page.setViewportSize({ width: size.width, height: size.height });
+    await expect(page.locator('.infl__total')).toBeVisible();
+    await everyText(page, `worth-${size.name}`);
+  }
+});
+
 test('the banner opens the welcome screen', async ({ page }) => {
   await page.goto(at('/graphs', 400));
   await page.getByRole('link', { name: new RegExp(DEMO_TEXT.banner) }).click();

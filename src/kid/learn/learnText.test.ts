@@ -82,9 +82,22 @@ describe('statements', () => {
 });
 
 describe('what the money is really worth', () => {
-  it('is one line, from the data’s two figures', () => {
-    expect(yearOneLine(124000, 105000)).toBe(
-      'Your $1,240.00 buys what $1,050.00 bought in Year 1.',
+  it('is one line, from the data’s three figures', () => {
+    expect(yearOneLine(18.1, 124000, 105000)).toBe(
+      'Prices are up 18.1% since Year 1, so your $1,240.00 buys what $1,050.00 did then.',
+    );
+    expect(yearOneLine(0, 100000, 100000)).toBe(
+      'Prices are up 0% since Year 1, so your $1,000.00 buys what $1,000.00 did then.',
+    );
+  });
+  it('in the first weeks, doesn’t say 0% when the two figures differ', () => {
+    expect(yearOneLine(0, 100500, 100480)).toBe(
+      'Prices are up less than 0.1% since Year 1, so your $1,005.00 buys what $1,004.80 did then.',
+    );
+  });
+  it('explains inflation first', () => {
+    expect(TEXT.worthWhy).toBe(
+      'Inflation means prices rise over time, so the same money buys a little less each year.',
     );
   });
   it('the switch asks a question, and says what a tap does', () => {

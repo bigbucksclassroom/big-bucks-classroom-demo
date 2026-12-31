@@ -13,6 +13,8 @@ export type Mix = [savings: number, gic: number, funds: number];
 export interface HomeFile {
   days: number[];
   count: number;
+  /** How far prices are up since Year 1, Month 1, in percent. */
+  prices_up: number[];
   average: { total: number[]; mix: Mix[] };
   /** `year_one` is what each total buys, in Year 1, Month 1 money. */
   students: Record<string, { total: number[]; year_one: number[]; mix: Mix[] }>;
@@ -24,6 +26,8 @@ export interface ClassHome {
   total: number;
   /** What it buys, in Year 1, Month 1 money. */
   yearOne: number;
+  /** How far prices are up since then, in percent. */
+  pricesUp: number;
   average: number;
   mix: Mix;
   averageMix: Mix;
@@ -39,6 +43,7 @@ export function classHome(f: HomeFile, id: string, day: number): ClassHome {
   return {
     total: mine.total[i],
     yearOne: mine.year_one[i],
+    pricesUp: f.prices_up[i],
     average: f.average.total[i],
     mix: mine.mix[i],
     averageMix: f.average.mix[i],

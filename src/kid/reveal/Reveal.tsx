@@ -13,7 +13,6 @@ import {
   demoResults,
   demoReveal,
   demoTopPatience,
-  type ClassResult,
   type Results,
   type Reveal as RevealFile,
 } from '../../demo/demoData';
@@ -184,11 +183,25 @@ export default function Reveal() {
           {DEMO_TEXT.replayTitle}
         </h2>
         <p>{DEMO_TEXT.replayIntro}</p>
-        <ul className="replay">
-          {[...results.top, results.slow].map((r) => (
-            <ReplayRow key={r.id} r={r} me={r.id === me} />
-          ))}
-        </ul>
+        <DataTable
+          name={DEMO_TEXT.replayTitle}
+          wide
+          heads={[
+            DEMO_TEXT.replayWho,
+            DEMO_TEXT.replayReal,
+            DEMO_TEXT.replayLate,
+            DEMO_TEXT.replayDifference,
+          ]}
+          rows={[...results.top, results.slow].map((r) => ({
+            key: r.id,
+            cells: [
+              `${r.nickname}${r.id === me ? ' (you)' : ''}`,
+              formatCents(r.total),
+              formatCents(r.replay.total),
+              <strong key="difference">{formatCents(r.replay.difference)}</strong>,
+            ],
+          }))}
+        />
         <p>{DEMO_TEXT.replayStays}</p>
         <p className="reveal__lesson">
           {DEMO_TEXT.replayDrop} {DEMO_TEXT.replayLesson}
@@ -211,30 +224,5 @@ export default function Reveal() {
 
       <BeforeYouGo />
     </div>
-  );
-}
-
-function ReplayRow({ r, me }: { r: ClassResult; me: boolean }) {
-  return (
-    <li>
-      <span className="replay__name">
-        {r.nickname}
-        {me && ' (you)'}
-      </span>
-      <dl>
-        {(
-          [
-            ['Just before the drop', r.replay.before],
-            ['At the end', r.replay.total],
-            ['With the Year 6 drop', r.total],
-          ] as const
-        ).map(([what, cents]) => (
-          <div key={what}>
-            <dt>{what}</dt>
-            <dd>{formatCents(cents)}</dd>
-          </div>
-        ))}
-      </dl>
-    </li>
   );
 }

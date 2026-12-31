@@ -92,6 +92,16 @@ describe('Year 1 money', () => {
     for (const s of Object.values(home.students))
       expect(s.year_one.at(-1)).toBe(Math.round(s.total.at(-1)! / up));
   });
+  it('how far prices are up: known answers, and never at odds with the totals', () => {
+    const on = (day: number) => home.prices_up[home.days.indexOf(day)];
+    expect([on(1), home.prices_up.at(-1)]).toEqual([0, 28.5]);
+    home.days.forEach((_, i) => {
+      for (const s of Object.values(home.students))
+        expect(Math.abs((s.total[i] / s.year_one[i] - 1) * 100 - home.prices_up[i])).toBeLessThan(
+          0.0521,
+        );
+    });
+  });
   it('uses the inflation rates the screens show', () => {
     type Infl = { inflation_rate: string };
     const shown = rates.map((_, y) => {

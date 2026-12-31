@@ -46,6 +46,14 @@ test('no accessibility problems: the clock on a phone, closed and open', async (
   }
 });
 
+test('no accessibility problems: what the money is worth, opened', async ({ page }) => {
+  await page.goto('./kid?plan=balanced&day=400');
+  await page.locator('[data-tour="inflation-switch"]').click();
+  await expect(page.locator('.infl__total')).toBeVisible();
+  const { violations } = await new AxeBuilder({ page }).include('#root').analyze();
+  expect(violations.map((v) => v.id)).toEqual([]);
+});
+
 for (const [name, at] of Object.entries(SCREENS))
   test(`no accessibility problems: ${name}`, async ({ page }) => {
     await page.goto(`.${at}`);

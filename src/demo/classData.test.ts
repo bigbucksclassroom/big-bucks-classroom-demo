@@ -24,6 +24,7 @@ import { findMoments } from './moments';
 import { PLANS, SELL_DAY } from './plans';
 import type { ClassResult, Results } from './demoData';
 import { dateOf, type SeriesFile } from './rebuild';
+import { formatCents } from '../lib/money';
 
 const home = readData<HomeFile>('class-home.json');
 const list = readData<DaysFile>('class-days.json');
@@ -75,6 +76,7 @@ describe('you vs the class', () => {
       'drop',
       'line',
       'mix',
+      'pricesUp',
       'total',
       'yearOne',
     ]);
@@ -250,7 +252,8 @@ describe('the results for the reveal', () => {
     expect(results.strategies.find((s) => s.held === Math.max(...held))!.plan).toBe('funds');
   });
   it('the replay: totals only, and what the reveal says about them is true', () => {
-    for (const r of all) expect(Object.keys(r.replay).sort()).toEqual(['before', 'total']);
+    for (const r of all)
+      expect(Object.keys(r.replay).sort()).toEqual(['before', 'difference', 'total']);
     const lost = (r: ClassResult) => 1 - r.replay.total / r.replay.before;
     // "The leaders lost more than a quarter of their money."
     for (const r of results.top) {
@@ -264,5 +267,16 @@ describe('the results for the reveal', () => {
       expect(r.replay.total).toBeGreaterThan(results.slow.replay.total);
       expect(r.replay.total).toBeLessThan(r.total * 0.7);
     }
+  });
+  it('the replay’s differences: known answers, and each the late drop less the real run', () => {
+    expect(all.map((r) => [r.nickname, formatCents(r.replay.difference)])).toEqual([
+      ['Pixel Falcon', '−$1,714.57'],
+      ['Rocket Otter', '−$1,224.60'],
+      ['Triple Scoop', '−$1,276.80'],
+      ['Robo Raccoon', '−$1,040.98'],
+      ['Boomerang', '−$1,085.88'],
+      ['Slow & Steady', '−$17.32'],
+    ]);
+    for (const r of all) expect(r.replay.difference).toBe(r.replay.total - r.total);
   });
 });

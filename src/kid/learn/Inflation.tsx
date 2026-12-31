@@ -1,5 +1,5 @@
-// "What is my money really worth?" on Home: one line under the total, saying what it buys in Year 1
-// money. Whether it's on is remembered on this device only, like a graph's range. Never in the
+// "What is my money really worth?" on Home: a panel under the total, saying what inflation is and
+// what the total buys in Year 1 money. Whether it's on is remembered on this device only, like a graph's range. Never in the
 // simpler view.
 
 import { useState } from 'react';
@@ -42,9 +42,13 @@ export function YearOne() {
         </span>
       </button>
       {on && now && (
-        <p className="infl__total">
-          {yearOneLine(now.total, now.yearOne)} <Explain term="Inflation" light />
-        </p>
+        <div className="infl__panel">
+          <p>
+            {TEXT.worthWhy} <Explain term="Inflation" />
+          </p>
+          <h2 className="infl__head">{TEXT.soFar}</h2>
+          <p className="infl__total">{yearOneLine(now.pricesUp, now.total, now.yearOne)}</p>
+        </div>
       )}
     </>
   );

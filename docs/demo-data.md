@@ -16,6 +16,7 @@ $1,000 in funds is Saver, up to $725 is Balanced, and more is All in funds. The 
 even number of students is the lower of its two middle students, so it's always somebody in the class.
 `year_one` is a total in Year 1, Month 1 money: past years' inflation compounds, and the year under way
 counts by the share of its days gone by.
+`prices_up` is how far prices are up since then, in percent to one decimal.
 
 Days are numbers: day 1 is the class's first day, and day 3654 the last.
 

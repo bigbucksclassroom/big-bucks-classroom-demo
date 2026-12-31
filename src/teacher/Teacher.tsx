@@ -194,6 +194,31 @@ export default function Teacher() {
             ))}
           </ul>
         </section>
+        <section className="card board" aria-labelledby="h-board" data-tour="patience-board">
+          <h2 id="h-board" className="card__title">
+            {DEMO_TEXT.boardTitle}
+          </h2>
+          <p className="muted">{DEMO_TEXT.boardNote}</p>
+          {!ranking?.some((r) => r.points > 0) ? (
+            <p className="muted">{DEMO_TEXT.boardNone}</p>
+          ) : (
+            <ol className="board__list">
+              {ranking.map((r) => (
+                // The list's own numbers would be wrong after a tie.
+                <li key={r.id} className="board__row" value={r.place}>
+                  <span className="board__place">
+                    <Place place={r.place} among={ranking.map((x) => x.place)} />
+                  </span>
+                  <span className="board__name">
+                    {r.name} <span className="roster__nick">{r.nickname}</span>
+                  </span>
+                  <strong>{r.points}</strong>
+                </li>
+              ))}
+            </ol>
+          )}
+          <PointsHelp />
+        </section>
         <section className="card" aria-labelledby="h-moments" data-tour="teacher-moments">
           <h2 id="h-moments" className="card__title">
             {DEMO_TEXT.moments}
@@ -229,31 +254,6 @@ export default function Teacher() {
               </li>
             ))}
           </ol>
-        </section>
-        <section className="card board" aria-labelledby="h-board" data-tour="patience-board">
-          <h2 id="h-board" className="card__title">
-            {DEMO_TEXT.boardTitle}
-          </h2>
-          <p className="muted">{DEMO_TEXT.boardNote}</p>
-          {!ranking ? (
-            <p className="muted">{DEMO_TEXT.boardEmpty}</p>
-          ) : (
-            <ol className="board__list">
-              {ranking.map((r) => (
-                // The list's own numbers would be wrong after a tie.
-                <li key={r.id} className="board__row" value={r.place}>
-                  <span className="board__place">
-                    <Place place={r.place} among={ranking.map((x) => x.place)} />
-                  </span>
-                  <span className="board__name">
-                    {r.name} <span className="roster__nick">{r.nickname}</span>
-                  </span>
-                  <strong>{r.points}</strong>
-                </li>
-              ))}
-            </ol>
-          )}
-          <PointsHelp />
         </section>
         <section className="card" aria-labelledby="h-tips">
           <h2 id="h-tips" className="card__title">

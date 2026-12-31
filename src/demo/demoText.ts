@@ -135,6 +135,7 @@ export const DEMO_TEXT = {
   boardNote:
     'Only you see the whole ranking. Each student sees their own score during the unit, and the reveal shows the top 5.',
   boardEmpty: 'Points are counted at the end of each month.',
+  boardNone: 'No patience points yet',
   boardHow: 'How points work',
   boardRules: [
     'Hold all your funds through a big drop: 150, plus up to 100 for the share of your money in funds.',
@@ -153,7 +154,11 @@ export const DEMO_TEXT = {
   topPatienceTitle: 'Top 5 by patience',
   replayTitle: 'What if the drop had come in Year 10?',
   replayIntro:
-    'We ran the ten years again. This time Years 6 to 9 were smooth, and a drop of about 35% came in Year 10, Months 2 and 3. Everyone held.',
+    'Same drop, different timing. We replayed the ten years with the drop moved to Year 10. When it came late, the leaders had no time to recover.',
+  replayWho: 'Student',
+  replayReal: 'Real run (drop in Year 6)',
+  replayLate: 'Drop in Year 10 instead',
+  replayDifference: 'Difference',
   replayStays: 'Prices stayed low to the end. Some drops take years to recover.',
   replayDrop:
     'The leaders lost more than a quarter of their money. Slow & Steady lost almost nothing.',

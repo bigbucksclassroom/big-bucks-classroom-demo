@@ -179,8 +179,37 @@ test('the reveal: only at the end, and only then are its files asked for', async
   await expect(patience).not.toContainText('Ties share a place');
   await expect(money.locator('.top5__place')).toHaveText(['1', '2', '3', '4', '5']);
   await expect(patience).not.toContainText('$');
-  await expect(page.locator('.replay > li')).toHaveCount(6);
-  await expect(page.locator('.replay > li').last()).toContainText('Slow & Steady');
+  // The late drop: everybody's real total, the replay's, and what the timing cost them.
+  const late = page.getByRole('region', { name: DEMO_TEXT.replayTitle });
+  await expect(late.locator('h2 + p')).toHaveText(
+    'Same drop, different timing. We replayed the ten years with the drop moved to Year 10. When it came late, the leaders had no time to recover.',
+  );
+  await expect(late.getByRole('columnheader')).toHaveText([
+    'Student',
+    'Real run (drop in Year 6)',
+    'Drop in Year 10 instead',
+    'Difference',
+  ]);
+  await expect(late.getByRole('rowheader')).toHaveText([
+    'Pixel Falcon',
+    'Rocket Otter (you)',
+    'Triple Scoop',
+    'Robo Raccoon',
+    'Boomerang',
+    'Slow & Steady',
+  ]);
+  await expect(late.locator('td:last-child .table__cell')).toHaveText([
+    '−$1,714.57',
+    '−$1,224.60',
+    '−$1,276.80',
+    '−$1,040.98',
+    '−$1,085.88',
+    '−$17.32',
+  ]);
+  await expect(
+    late.getByRole('row', { name: 'Pixel Falcon $4,379.26 $2,664.69 −$1,714.57' }),
+  ).toBeVisible();
+  await expect(late.locator('.table + p')).toHaveText(DEMO_TEXT.replayStays);
   expect(secret()).toHaveLength(3);
 });
 
@@ -328,6 +357,27 @@ test('the teacher view: the class clock, the list, the moments and the ranking',
   await expect(board.locator('.board__row')).toHaveCount(25);
   await expect(board).not.toContainText('$');
   await expect(page.getByRole('switch')).toHaveCount(1);
+});
+
+test('teacher view: patience comes right after the class, and says when nobody has points', async ({
+  page,
+}) => {
+  for (const day of [1, 36, 176]) {
+    await page.goto(`./teacher?day=${day}`);
+    const board = card(page, 'patience-board');
+    await expect(board.getByText('No patience points yet', { exact: true })).toBeVisible();
+    await expect(board.locator('.board__row')).toHaveCount(0);
+    await expect(board).not.toContainText('(tie)');
+  }
+  // The first day anybody has some, everybody is listed again.
+  await page.goto('./teacher?day=183');
+  await expect(card(page, 'patience-board').locator('.board__row')).toHaveCount(25);
+  await expect(page.getByText('No patience points yet')).toHaveCount(0);
+  const order = await page
+    .locator('.teacher__main > section')
+    .evaluateAll((all) => all.map((s) => s.getAttribute('data-tour')));
+  const at = order.indexOf('teacher-class');
+  expect(order.slice(at, at + 3)).toEqual(['teacher-class', 'patience-board', 'teacher-moments']);
 });
 
 test('patience: students see their own score and what earned it, and no ranking', async ({

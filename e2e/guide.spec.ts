@@ -162,6 +162,8 @@ test('the guide and the unit plan, opened normally, have no tour bar', async ({ 
   // Nor after leaving the tour, or with a step that isn't one.
   await page.goto(`.${tourAt('10')}`);
   await press(page, TOUR_TEXT.skip);
+  // The bubble has the same link.
+  await expect(bubble(page)).toHaveCount(0);
   await page.getByRole('link', { name: DEMO_TEXT.guideRead }).click();
   await expect(page.locator('.guide h1')).toBeVisible();
   await expect(page.locator('.resume')).toHaveCount(0);
@@ -342,9 +344,9 @@ test('tips: the drop’s, the choice’s and the inflation switch’s', async ({
   await expect(tip(page)).toContainText('around 2% a year');
   // One line, on the total, and none on the cards.
   await expect(page.locator('.hero')).toContainText(
-    /Your \$1,\d{3}\.\d\d buys what \$(1,\d{3}|\d{3})\.\d\d bought in Year 1\./,
+    /Prices are up \d\.\d% since Year 1, so your \$1,\d{3}\.\d\d buys what \$(1,\d{3}|\d{3})\.\d\d did then\./,
   );
-  await expect(page.getByText('bought in Year 1')).toHaveCount(1);
+  await expect(page.getByText('did then')).toHaveCount(1);
   await tip(page).getByRole('button', { name: DEMO_TEXT.tipMore }).click();
   await expect(tip(page).getByRole('row')).toHaveCount(7);
   await expect(tip(page).getByRole('row', { name: '2% $98.04 $82.03' })).toBeVisible();

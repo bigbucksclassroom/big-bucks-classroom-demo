@@ -307,8 +307,9 @@ export interface ClassResult {
   /** At the end: their total, and how much of it was in funds. */
   total: number;
   funds: number;
-  /** "What if the drop had come in Year 10?": just before that drop, and at the end. */
-  replay: { before: number; total: number };
+  /** "What if the drop had come in Year 10?": just before that drop, at the end, and the end
+   *  less the real total. */
+  replay: { before: number; total: number; difference: number };
 }
 export interface Results {
   top: ClassResult[];
