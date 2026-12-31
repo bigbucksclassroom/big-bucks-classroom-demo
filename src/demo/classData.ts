@@ -22,6 +22,30 @@ export interface HomeFile {
   sold: { id: string; on: number; all: boolean }[];
 }
 
+/** What each day's total buys later, if it doesn't grow: a row for each rate, a figure for each
+ *  number of years. */
+export interface LaterFile {
+  days: number[];
+  /** Inflation, in percent a year. */
+  rates: number[];
+  years: number[];
+  buys: number[][][];
+}
+export interface LookAhead {
+  total: number;
+  years: number[];
+  rows: { rate: number; buys: number[] }[];
+}
+export function lookAhead(f: LaterFile, home: HomeFile, id: string, day: number): LookAhead {
+  const i = f.days.indexOf(day);
+  if (i < 0) throw new Error(`Nothing to look ahead from on day ${day}`);
+  return {
+    total: classHome(home, id, day).total,
+    years: f.years,
+    rows: f.rates.map((rate, r) => ({ rate, buys: f.buys[i][r] })),
+  };
+}
+
 export interface ClassHome {
   total: number;
   /** What it buys, in Year 1, Month 1 money. */

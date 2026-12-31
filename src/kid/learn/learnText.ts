@@ -18,6 +18,9 @@ export const TEXT = {
   worthWhy:
     'Inflation means prices rise over time, so the same money buys a little less each year.',
   soFar: 'So far',
+  ahead: 'Looking ahead',
+  aheadRate: 'Inflation a year',
+  aheadStacked: 'inflation a year',
   show: 'Show',
   hide: 'Hide',
   // What-if
@@ -104,6 +107,11 @@ export const gicsGrowing = (n: number) =>
   n > 0
     ? `GIC interest is paid when each GIC matures. ${n === 1 ? '1 is' : `${n} are`} still growing.`
     : null;
+
+export const inYears = (n: number) => (n === 1 ? 'In 1 year' : `In ${n} years`);
+/** Under the look-ahead table, so it isn't read as a forecast. */
+export const notGrowing = (total: number) =>
+  `This is what your ${formatCents(total)} would buy if it didn't grow at all.`;
 
 /** So far: how much prices are up (in percent, to one decimal), and what the total buys because of it. */
 export const yearOneLine = (up: number, total: number, yearOne: number) =>

@@ -17,12 +17,14 @@ import {
   bothPaths,
   MATH_DAYS,
   classHome,
+  lookAhead,
   myPatience,
   topPatience,
   planOf,
   type DaysFile,
   type FirstInterest,
   type HomeFile,
+  type LaterFile,
   type PatienceFile,
   type SummaryFile,
 } from './classData';
@@ -149,6 +151,15 @@ const ADDED: Record<string, (args: Args) => Promise<unknown>> = {
   class_home: async (args) => {
     const f = await file<HomeFile>('class-home.json');
     return classHome(f, String(args.p_account_id), snapshotDay(f.days, dayOf(args)));
+  },
+  /** What the total buys in 1, 3 and 5 years. Its file loads only once this is asked for. */
+  look_ahead: async (args) => {
+    const id = String(args.p_account_id);
+    const [f, home] = await Promise.all([
+      file<LaterFile>(`students/${encodeURIComponent(id)}/later.json`),
+      file<HomeFile>('class-home.json'),
+    ]);
+    return lookAhead(f, home, id, snapshotDay(f.days, dayOf(args)));
   },
   /** The math behind the first interest, from the day it's paid; null at any other time. */
   check_math: async (args) => {

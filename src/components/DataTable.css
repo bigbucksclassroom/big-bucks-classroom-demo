@@ -34,6 +34,11 @@
     padding: 0.2rem 0;
     border: 0;
   }
+  /* A long figure can go under its name. */
+  .table:not(.table--wordy) tbody td {
+    display: flex;
+    flex-wrap: wrap;
+  }
   .table:not(.table--wordy) tr {
     padding: 0.35rem 0;
     border-bottom: 1px solid var(--bb-line);

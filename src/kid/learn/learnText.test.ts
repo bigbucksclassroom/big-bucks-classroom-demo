@@ -8,6 +8,7 @@ import {
   startLine,
   statementName,
   TEXT,
+  notGrowing,
   yearOneLine,
 } from './learnText';
 
@@ -93,6 +94,11 @@ describe('what the money is really worth', () => {
   it('in the first weeks, doesn’t say 0% when the two figures differ', () => {
     expect(yearOneLine(0, 100500, 100480)).toBe(
       'Prices are up less than 0.1% since Year 1, so your $1,005.00 buys what $1,004.80 did then.',
+    );
+  });
+  it('looking ahead says it isn’t a forecast', () => {
+    expect(notGrowing(220226)).toBe(
+      "This is what your $2,202.26 would buy if it didn't grow at all.",
     );
   });
   it('explains inflation first', () => {

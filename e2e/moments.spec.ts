@@ -459,6 +459,39 @@ test('rates change: one card with every rate, and one Got it', async ({ page }) 
   await expect(rates).toHaveCount(0);
 });
 
+test('looking ahead: the table loads only when the panel opens, and follows the clock', async ({
+  page,
+}) => {
+  const asked: string[] = [];
+  page.on('request', (r) => r.url().includes('later.json') && asked.push(r.url()));
+  await page.goto('./kid?plan=balanced&day=1');
+  await expect(card(page, 'you-vs-class')).toBeVisible();
+  await page.waitForLoadState('networkidle');
+  expect(asked).toEqual([]);
+  await card(page, 'inflation-switch').click();
+  const panel = page.locator('.infl__panel');
+  await expect(panel.locator('h2')).toHaveText(['So far', 'Looking ahead']);
+  await expect(panel.getByRole('columnheader')).toHaveText([
+    'Inflation a year',
+    'In 1 year',
+    'In 3 years',
+    'In 5 years',
+  ]);
+  await expect(panel.getByRole('rowheader')).toHaveText(['1%', '2%', '3%', '4%', '5%'], {
+    useInnerText: true,
+  });
+  await expect(panel.getByRole('row', { name: '3% $970.87 $915.14 $862.61' })).toBeVisible();
+  await expect(panel).toContainText(
+    "This is what your $1,000.00 would buy if it didn't grow at all.",
+  );
+  expect(asked).toHaveLength(1);
+  await page.goto('./kid?plan=balanced&day=3654&choice=hold');
+  await expect(panel.getByRole('row', { name: '3% $2,138.12 $2,015.38 $1,899.69' })).toBeVisible();
+  await expect(panel).toContainText(
+    "This is what your $2,202.26 would buy if it didn't grow at all.",
+  );
+});
+
 test('check the math: the first interest with the student’s own numbers', async ({ page }) => {
   await page.goto('./kid?plan=balanced&day=8');
   await expect(page.getByRole('heading', { name: /Total worth/ })).toBeVisible();

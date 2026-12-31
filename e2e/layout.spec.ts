@@ -236,9 +236,15 @@ test(`the money's-worth panel, opened, fits at every size`, async ({ page }) => 
   await page.locator('[data-tour="inflation-switch"]').click();
   for (const size of SIZES) {
     await page.setViewportSize({ width: size.width, height: size.height });
-    await expect(page.locator('.infl__total')).toBeVisible();
+    await expect(page.locator('.infl__panel table')).toBeVisible();
     await everyText(page, `worth-${size.name}`);
   }
+  // An iPhone, the narrowest that still shows it as a table: nothing scrolls, in the app's own font.
+  await page.setViewportSize({ width: 375, height: 812 });
+  await check(page, 'worth-iphone', 1, false);
+  const table = page.locator('.infl__panel .table');
+  await expect(table.locator('thead')).toBeVisible();
+  expect(await table.evaluate((t) => t.scrollWidth - t.clientWidth)).toBe(0);
 });
 
 test('the banner opens the welcome screen', async ({ page }) => {

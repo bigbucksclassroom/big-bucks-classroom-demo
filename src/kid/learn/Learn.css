@@ -52,6 +52,32 @@
   font-size: 1.1rem;
 }
 
+/* Four columns of figures fit on most phones. With an unusually wide font, the table scrolls, not
+   the page. */
+.infl__panel .table {
+  overflow-x: auto;
+}
+.infl__panel .table :is(th, td) {
+  padding-inline: 0.3rem;
+}
+.infl__stacked {
+  display: none;
+}
+@media (min-width: 23em) and (max-width: 30em) {
+  .infl__panel {
+    padding-inline: 0.6rem;
+  }
+  .infl__panel .table {
+    font-size: 0.9rem;
+  }
+}
+/* Where DataTable makes each row a list, "1%" needs to say what it is. */
+@container (max-width: 17rem) {
+  .infl__stacked {
+    display: inline;
+  }
+}
+
 /* Home's footer and the mode switch */
 .home__learn {
   display: flex;

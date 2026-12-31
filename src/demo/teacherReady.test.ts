@@ -2,7 +2,7 @@
 // the first interest: each checked here a second way, from files the engine had already proved.
 import { describe, expect, it } from 'vitest';
 import { history, market, readData } from '../test/data';
-import type { DaysFile, HomeFile, SummaryFile } from './classData';
+import type { DaysFile, HomeFile, LaterFile, SummaryFile } from './classData';
 import type { Results } from './demoData';
 import { PLANS } from './plans';
 import { dateOf, type SeriesFile } from './rebuild';
@@ -111,6 +111,47 @@ describe('Year 1 money', () => {
       return Number(reads.kid_inflation[0][1].inflation_rate);
     });
     expect(shown).toEqual(rates);
+  });
+});
+
+describe('looking ahead', () => {
+  const file = (id: string) => readData<LaterFile>(`students/${id}/later.json`);
+  it('known answers: Balanced’s final $2,202.26, and $1,000 on day 1', () => {
+    const f = file('s01');
+    expect([f.rates, f.years]).toEqual([
+      [1, 2, 3, 4, 5],
+      [1, 3, 5],
+    ]);
+    expect(f.buys.at(-1)).toEqual([
+      [218046, 213749, 209537],
+      [215908, 207524, 199465],
+      [213812, 201538, 189969],
+      [211756, 195780, 181010],
+      [209739, 190239, 172553],
+    ]);
+    expect(f.buys[0][2]).toEqual([97087, 91514, 86261]);
+  });
+  it('every day, for all six: total ÷ (1 + rate)^years, worked out a second way', () => {
+    let checked = 0;
+    let wrong = 0;
+    for (const [id, s] of Object.entries(home.students)) {
+      const f = file(id);
+      expect(f.days).toEqual(home.days);
+      expect(f.buys).toHaveLength(home.days.length);
+      f.buys.forEach((rows, i) =>
+        [1.01, 1.02, 1.03, 1.04, 1.05].forEach((up, r) =>
+          [1, 3, 5].forEach((years, y) => {
+            // Year by year, not all at once.
+            let left = s.total[i];
+            for (let n = 0; n < years; n++) left /= up;
+            checked++;
+            // Half a cent either way is the rounding.
+            if (Math.abs(rows[r][y] - left) > 0.5000001) wrong++;
+          }),
+        ),
+      );
+    }
+    expect([checked, wrong]).toEqual([51_480, 0]);
   });
 });
 

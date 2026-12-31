@@ -30,6 +30,7 @@ Days are numbers: day 1 is the class's first day, and day 3654 the last.
 | `students/<id>/series.json`  | One figure per day: savings, GICs, each fund, money moved           |
 | `students/<id>/history.json` | Activity lines, trades and monthly statements                       |
 | `students/<id>/yNN.json`     | Year NN's weekly snapshots (daily for 8 weeks in Year 6)            |
+| `students/<id>/later.json`   | What each day's total buys in 1, 3 and 5 years, at 1% to 5% a year |
 | `class-home.json`            | The class average and typical mix, and the six students' totals     |
 | `class-days.json`            | Every student's total and mix, for the teacher view                 |
 | `class-summary.json`         | All 25 students at each month's end: badges, sales and points       |

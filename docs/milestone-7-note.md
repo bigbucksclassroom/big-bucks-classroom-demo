@@ -58,6 +58,9 @@ Good to know:
   The differences come from the generator (`replay.difference` in `class-results.json`).
 - "What is my money really worth?" opens a panel: what inflation is, then how far prices are up so far
   (`prices_up` in `class-home.json`) and what the total buys because of it.
+- Under that, "Looking ahead" is a table of what today's total would buy in 1, 3 and 5 years at 1% to 5%
+  inflation, if it didn't grow. The generator works out every figure (`students/<id>/later.json`, about
+  68 KB each), and the file loads only when the panel opens.
 - The teacher view's patience ranking comes right after Class at a glance, and says "No patience points
   yet" until somebody has some (the end of Year 1, Month 6).
 - Home's cards are two separate columns on a wide screen, so the gap between Savings and GICs never
