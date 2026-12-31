@@ -8,7 +8,10 @@ import {
   startLine,
   statementName,
   TEXT,
-  notGrowing,
+  ifStopped,
+  nearestRate,
+  rightNow,
+  sinceYearOne,
   yearOneLine,
 } from './learnText';
 
@@ -96,10 +99,24 @@ describe('what the money is really worth', () => {
       'Prices are up less than 0.1% since Year 1, so your $1,005.00 buys what $1,004.80 did then.',
     );
   });
-  it('looking ahead says it isn’t a forecast', () => {
-    expect(notGrowing(220226)).toBe(
-      "This is what your $2,202.26 would buy if it didn't grow at all.",
+  it('after a year: inflation right now, then the average and what the total buys', () => {
+    expect(rightNow(2.4)).toBe('Inflation right now: 2.4% per year');
+    expect(rightNow(4)).toBe('Inflation right now: 4.0% per year');
+    expect(TEXT.rightNowHow).toBe('(prices compared with 12 months ago)');
+    expect(sinceYearOne(2.5, 220226, 171435)).toBe(
+      'Since Year 1: prices have risen an average of 2.5% per year, so your $2,202.26 buys what $1,714.35 did in Year 1.',
     );
+  });
+  it('the table’s heading says it isn’t a forecast', () => {
+    expect(ifStopped(220226)).toBe("If your $2,202.26 stopped growing, here's what it would buy:");
+    expect(TEXT.aheadRate).toBe('Inflation per year');
+  });
+  it('the row nearest today’s rate: the nearest whole percent, from 0.5% to 5%', () => {
+    const near = (now: number | null) => nearestRate(now, [1, 2, 3, 4, 5]);
+    expect([0.5, 1.4, 1.5, 2.4, 2.5, 4.5, 5].map(near)).toEqual([1, 1, 2, 2, 3, 5, 5]);
+    expect([null, 0, 0.4].map(near)).toEqual([null, null, null]);
+    expect([5.1, 5.4, 6.8].map(near)).toEqual(['above', 'above', 'above']);
+    expect(TEXT.aheadAbove).toBe('Prices are rising faster than anything in this table right now.');
   });
   it('explains inflation first', () => {
     expect(TEXT.worthWhy).toBe(

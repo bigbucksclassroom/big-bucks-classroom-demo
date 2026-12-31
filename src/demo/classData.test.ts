@@ -74,6 +74,7 @@ describe('you vs the class', () => {
       'average',
       'averageMix',
       'drop',
+      'inflation',
       'line',
       'mix',
       'pricesUp',

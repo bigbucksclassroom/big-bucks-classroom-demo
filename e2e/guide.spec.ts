@@ -344,9 +344,9 @@ test('tips: the drop’s, the choice’s and the inflation switch’s', async ({
   await expect(tip(page)).toContainText('around 2% a year');
   // One line, on the total, and none on the cards.
   await expect(page.locator('.hero')).toContainText(
-    /Prices are up \d\.\d% since Year 1, so your \$1,\d{3}\.\d\d buys what \$(1,\d{3}|\d{3})\.\d\d did then\./,
+    /Since Year 1: prices have risen an average of \d\.\d% per year, so your \$1,\d{3}\.\d\d buys what \$(1,\d{3}|\d{3})\.\d\d did in Year 1\./,
   );
-  await expect(page.getByText('did then')).toHaveCount(1);
+  await expect(page.getByText('did in Year 1')).toHaveCount(1);
   await tip(page).getByRole('button', { name: DEMO_TEXT.tipMore }).click();
   await expect(tip(page).getByRole('row')).toHaveCount(7);
   await expect(tip(page).getByRole('row', { name: '2% $98.04 $82.03' })).toBeVisible();

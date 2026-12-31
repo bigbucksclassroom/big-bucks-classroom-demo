@@ -102,6 +102,45 @@ describe('Year 1 money', () => {
         );
     });
   });
+  it('inflation right now and on average: known answers', () => {
+    const on = (day: number) => {
+      const i = home.days.indexOf(day);
+      return [home.inflation_now[i], home.inflation_average[i]];
+    };
+    // Nothing until there are 12 months to look back on: Year 2, Month 1.
+    expect([on(1), on(365), on(372)]).toEqual([
+      [null, null],
+      [null, null],
+      [1.1, 1.1],
+    ]);
+    // Year 8 passes 5%, while the average is still 2.2%.
+    expect(on(2780)).toEqual([5.5, 2.2]);
+    expect(on(3654)).toEqual([2.4, 2.5]);
+  });
+  it('every day: both rates, worked out a second way', () => {
+    // The first day of each year, and prices then, by plain multiplying.
+    const starts = Array.from({ length: 11 }, (_, y) => Date.UTC(2115 + y, 0, 1) / 864e5);
+    const price = (d: number) => {
+      const y = Math.min(9, starts.filter((s) => s <= d).length - 1);
+      const share = (d - starts[y]) / (starts[y + 1] - starts[y]);
+      const before = rates.slice(0, y).reduce((p, r) => p * (1 + r / 100), 1);
+      return { now: before * (1 + (rates[y] / 100) * share), years: y + share };
+    };
+    let checked = 0;
+    home.days.forEach((day, i) => {
+      const [y, m, d] = dateOf(market().first_day, day).split('-').map(Number);
+      const [now, average] = [home.inflation_now[i], home.inflation_average[i]];
+      if (y === 2115) return expect([now, average]).toEqual([null, null]);
+      checked++;
+      const { now: today, years } = price(Date.UTC(y, m - 1, d) / 864e5);
+      const earlier = Date.UTC(y - 1, m - 1, m === 2 && d === 29 ? 28 : d) / 864e5;
+      expect(Math.abs((today / price(earlier).now - 1) * 100 - now!)).toBeLessThan(0.0500001);
+      // Compounded back up, the average comes to today's prices, to its one decimal.
+      expect((1 + (average! - 0.0500001) / 100) ** years).toBeLessThan(today);
+      expect((1 + (average! + 0.0500001) / 100) ** years).toBeGreaterThan(today);
+    });
+    expect(checked).toBe(home.days.filter((d) => d > 365).length);
+  });
   it('uses the inflation rates the screens show', () => {
     type Infl = { inflation_rate: string };
     const shown = rates.map((_, y) => {

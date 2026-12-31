@@ -2,6 +2,7 @@
 // put words around them.
 
 import { classDay, dayWords, END_DATE, formatMonth, onDay } from '../../lib/classTime';
+import { formatRate } from '../../lib/format';
 import { formatCents } from '../../lib/money';
 
 /** Wherever interest shows, and in the glossary. */
@@ -17,10 +18,12 @@ export const TEXT = {
   reallyWorth: 'What is my money really worth?',
   worthWhy:
     'Inflation means prices rise over time, so the same money buys a little less each year.',
-  soFar: 'So far',
-  ahead: 'Looking ahead',
-  aheadRate: 'Inflation a year',
-  aheadStacked: 'inflation a year',
+  rightNowHow: '(prices compared with 12 months ago)',
+  aheadRate: 'Inflation per year',
+  aheadStacked: 'inflation per year',
+  today: '≈ today',
+  todayHeard: "closest to today's inflation",
+  aheadAbove: 'Prices are rising faster than anything in this table right now.',
   show: 'Show',
   hide: 'Hide',
   // What-if
@@ -109,10 +112,19 @@ export const gicsGrowing = (n: number) =>
     : null;
 
 export const inYears = (n: number) => (n === 1 ? 'In 1 year' : `In ${n} years`);
-/** Under the look-ahead table, so it isn't read as a forecast. */
-export const notGrowing = (total: number) =>
-  `This is what your ${formatCents(total)} would buy if it didn't grow at all.`;
+/** Over the look-ahead table, so it isn't read as a forecast. */
+export const ifStopped = (total: number) =>
+  `If your ${formatCents(total)} stopped growing, here's what it would buy:`;
+/** The table's rate nearest today's, to the whole percent: null for none, 'above' past the last. */
+export function nearestRate(now: number | null, rates: number[]): number | 'above' | null {
+  if (now === null) return null;
+  if (now > Math.max(...rates)) return 'above';
+  return rates.find((r) => r === Math.round(now)) ?? null;
+}
 
-/** So far: how much prices are up (in percent, to one decimal), and what the total buys because of it. */
+export const rightNow = (rate: number) => `Inflation right now: ${formatRate(rate)} per year`;
+export const sinceYearOne = (average: number, total: number, yearOne: number) =>
+  `Since Year 1: prices have risen an average of ${formatRate(average)} per year, so your ${formatCents(total)} buys what ${formatCents(yearOne)} did in Year 1.`;
+/** The first year, before there are 12 months to compare: how much prices are up (in percent, to one decimal), and what the total buys because of it. */
 export const yearOneLine = (up: number, total: number, yearOne: number) =>
   `Prices are up ${up === 0 && total !== yearOne ? 'less than 0.1' : up}% since Year 1, so your ${formatCents(total)} buys what ${formatCents(yearOne)} did then.`;

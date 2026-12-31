@@ -17,6 +17,8 @@ even number of students is the lower of its two middle students, so it's always 
 `year_one` is a total in Year 1, Month 1 money: past years' inflation compounds, and the year under way
 counts by the share of its days gone by.
 `prices_up` is how far prices are up since then, in percent to one decimal.
+`inflation_now` is prices that day against 12 months earlier, and `inflation_average` is the yearly rate
+that compounds from Year 1 to that day's prices. Both are percents to one decimal, and null in Year 1.
 
 Days are numbers: day 1 is the class's first day, and day 3654 the last.
 

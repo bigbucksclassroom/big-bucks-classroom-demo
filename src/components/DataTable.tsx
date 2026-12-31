@@ -16,7 +16,7 @@ export function DataTable({
   name: string;
   heads: string[];
   /** The first cell of each names the row. */
-  rows: { key: string; cells: ReactNode[] }[];
+  rows: { key: string; cells: ReactNode[]; /** Stands out from the rest. */ mark?: boolean }[];
   /** Sentences in its cells, not figures: it needs more room before it's a table. */
   wordy?: boolean;
   /** Several columns with long names: it needs more room too. */
@@ -35,8 +35,8 @@ export function DataTable({
           </tr>
         </thead>
         <tbody role="rowgroup">
-          {rows.map(({ key, cells: [first, ...rest] }) => (
-            <tr key={key} role="row">
+          {rows.map(({ key, mark, cells: [first, ...rest] }) => (
+            <tr key={key} role="row" className={mark ? 'table__mark' : undefined}>
               <th role="rowheader" scope="row">
                 {first}
               </th>

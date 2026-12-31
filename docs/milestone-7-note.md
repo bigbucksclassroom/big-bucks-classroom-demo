@@ -65,3 +65,14 @@ Good to know:
   yet" until somebody has some (the end of Year 1, Month 6).
 - Home's cards are two separate columns on a wide screen, so the gap between Savings and GICs never
   changes. `e2e/layout.spec.ts` measures it at every size, from the first day to the last.
+
+## 7.5: inflation the way people say it
+
+- The "What is my money really worth?" panel now leads with "Inflation right now" (against 12 months
+  ago), then the average per year since Year 1 and what the total buys because of it. The generator works
+  out both rates (`inflation_now` and `inflation_average` in `class-home.json`).
+- Year 1 has no 12 months to look back on, so it still says how far prices are up since Year 1.
+- The table's row nearest today's rate is bold and tagged "≈ today"; a screen reader hears "closest to
+  today's inflation". Over 5% no row is picked out, and a line under the table says why (from the last day of Year 8, Month 6
+  to early in Year 9, Month 8).
+- The table's heading says "stopped growing", which replaces "Looking ahead" and the line under the table.

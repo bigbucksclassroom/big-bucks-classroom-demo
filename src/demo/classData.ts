@@ -15,6 +15,10 @@ export interface HomeFile {
   count: number;
   /** How far prices are up since Year 1, Month 1, in percent. */
   prices_up: number[];
+  /** Prices against 12 months earlier, in percent. Null in the first year. */
+  inflation_now: (number | null)[];
+  /** The compound average per year since Year 1, in percent. Null in the first year. */
+  inflation_average: (number | null)[];
   average: { total: number[]; mix: Mix[] };
   /** `year_one` is what each total buys, in Year 1, Month 1 money. */
   students: Record<string, { total: number[]; year_one: number[]; mix: Mix[] }>;
@@ -52,6 +56,8 @@ export interface ClassHome {
   yearOne: number;
   /** How far prices are up since then, in percent. */
   pricesUp: number;
+  /** Percent per year: against 12 months ago, and on average since Year 1. Null in the first year. */
+  inflation: { now: number; average: number } | null;
   average: number;
   mix: Mix;
   averageMix: Mix;
@@ -64,10 +70,13 @@ export function classHome(f: HomeFile, id: string, day: number): ClassHome {
   const i = f.days.indexOf(day);
   const mine = f.students[id];
   if (i < 0 || !mine) throw new Error(`No class figures for ${id} on day ${day}`);
+  const now = f.inflation_now[i];
+  const average = f.inflation_average[i];
   return {
     total: mine.total[i],
     yearOne: mine.year_one[i],
     pricesUp: f.prices_up[i],
+    inflation: now === null || average === null ? null : { now, average },
     average: f.average.total[i],
     mix: mine.mix[i],
     averageMix: f.average.mix[i],

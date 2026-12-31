@@ -19,6 +19,13 @@
   background: var(--bb-purple-tint);
   font-weight: 600;
 }
+/* A row that stands out. */
+.table .table__mark {
+  background: color-mix(in srgb, var(--bb-gold) 25%, var(--bb-white));
+}
+.table .table__mark :is(th, td) {
+  font-weight: 700;
+}
 .table__head {
   display: none;
 }

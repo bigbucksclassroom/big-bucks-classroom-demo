@@ -239,7 +239,7 @@ test(`the money's-worth panel, opened, fits at every size`, async ({ page }) => 
     await expect(page.locator('.infl__panel table')).toBeVisible();
     await everyText(page, `worth-${size.name}`);
   }
-  // An iPhone, the narrowest that still shows it as a table: nothing scrolls, in the app's own font.
+  // An iPhone: nothing scrolls, in the app's own font.
   await page.setViewportSize({ width: 375, height: 812 });
   await check(page, 'worth-iphone', 1, false);
   // Whatever the phone's own font is.
@@ -247,8 +247,13 @@ test(`the money's-worth panel, opened, fits at every size`, async ({ page }) => 
     content: ':root { --bb-font-body: Verdana, "DejaVu Sans", sans-serif; }',
   });
   const table = page.locator('.infl__panel .table');
-  await expect(table.locator('thead')).toBeVisible();
-  expect(await table.evaluate((t) => t.scrollWidth - t.clientWidth)).toBe(0);
+  // The bold row and its tag are the widest it gets. 368 is the narrowest that's still a table.
+  await expect(table.locator('.table__mark')).toHaveCount(1);
+  for (const width of [375, 368]) {
+    await page.setViewportSize({ width, height: 812 });
+    await expect(table.locator('thead')).toBeVisible();
+    expect(await table.evaluate((t) => t.scrollWidth - t.clientWidth)).toBe(0);
+  }
 });
 
 test('the banner opens the welcome screen', async ({ page }) => {

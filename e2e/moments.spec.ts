@@ -459,37 +459,98 @@ test('rates change: one card with every rate, and one Got it', async ({ page }) 
   await expect(rates).toHaveCount(0);
 });
 
-test('looking ahead: the table loads only when the panel opens, and follows the clock', async ({
-  page,
-}) => {
+const RATES = ['1%', '2%', '3%', '4%', '5%'];
+/** The highlighted row, as a screen reader hears its name. */
+const NEAR = "closest to today's inflation";
+
+test('money’s worth, first year: prices since Year 1, and no row picked out', async ({ page }) => {
   const asked: string[] = [];
   page.on('request', (r) => r.url().includes('later.json') && asked.push(r.url()));
   await page.goto('./kid?plan=balanced&day=1');
   await expect(card(page, 'you-vs-class')).toBeVisible();
   await page.waitForLoadState('networkidle');
+  // The table's file loads only when the panel opens.
   expect(asked).toEqual([]);
   await card(page, 'inflation-switch').click();
   const panel = page.locator('.infl__panel');
-  await expect(panel.locator('h2')).toHaveText(['So far', 'Looking ahead']);
+  await expect(panel.locator('h2')).toHaveText([
+    "If your $1,000.00 stopped growing, here's what it would buy:",
+  ]);
   await expect(panel.getByRole('columnheader')).toHaveText([
-    'Inflation a year',
+    'Inflation per year',
     'In 1 year',
     'In 3 years',
     'In 5 years',
   ]);
-  await expect(panel.getByRole('rowheader')).toHaveText(['1%', '2%', '3%', '4%', '5%'], {
-    useInnerText: true,
-  });
+  await expect(panel.getByRole('rowheader')).toHaveText(RATES, { useInnerText: true });
   await expect(panel.getByRole('row', { name: '3% $970.87 $915.14 $862.61' })).toBeVisible();
-  await expect(panel).toContainText(
-    "This is what your $1,000.00 would buy if it didn't grow at all.",
-  );
   expect(asked).toHaveLength(1);
+  // The last day of Year 1 is still the first-year version.
+  for (const day of [1, 365]) {
+    await page.goto(`./kid?plan=balanced&day=${day}`);
+    await expect(panel.locator('.infl__total')).toHaveText(
+      day === 1
+        ? 'Prices are up 0% since Year 1, so your $1,000.00 buys what $1,000.00 did then.'
+        : 'Prices are up 1.1% since Year 1, so your $1,001.52 buys what $990.65 did then.',
+    );
+    await expect(panel.getByRole('row')).toHaveCount(6);
+    await expect(panel.locator('.table__mark')).toHaveCount(0);
+    for (const later of ['right now', 'an average of', 'closest to'])
+      await expect(panel).not.toContainText(later);
+  }
+});
+
+test('money’s worth, after that: today’s rate, the average, and the nearest row', async ({
+  page,
+}) => {
   await page.goto('./kid?plan=balanced&day=3654&choice=hold');
-  await expect(panel.getByRole('row', { name: '3% $2,138.12 $2,015.38 $1,899.69' })).toBeVisible();
-  await expect(panel).toContainText(
-    "This is what your $2,202.26 would buy if it didn't grow at all.",
+  await card(page, 'inflation-switch').click();
+  const panel = page.locator('.infl__panel');
+  await expect(panel.getByRole('row')).toHaveCount(6);
+  // In this order, and nothing else.
+  await expect(panel).toHaveText(
+    new RegExp(
+      [
+        'Inflation means prices rise over time, so the same money buys a little less each year\\.',
+        'Inflation right now: 2\\.4% per year \\(prices compared with 12 months ago\\)',
+        'Since Year 1: prices have risen an average of 2\\.5% per year, so your \\$2,202\\.26 buys what \\$1,714\\.35 did in Year 1\\.',
+        "If your \\$2,202\\.26 stopped growing, here's what it would buy:",
+        'Inflation per year',
+      ].join('.*'),
+    ),
   );
+  for (const gone of ['So far', 'Looking ahead', "didn't grow at all", 'faster than anything'])
+    await expect(panel).not.toContainText(gone);
+  // 2.4% is nearest 2%: bold, tagged, and announced.
+  const near = panel.locator('.table__mark');
+  await expect(near).toHaveCount(1);
+  await expect(near.getByRole('rowheader', { name: `2% ${NEAR}`, exact: true })).toBeVisible();
+  await expect(near.getByText('≈ today')).toBeVisible();
+  await expect(near.getByRole('cell').first()).toHaveCSS('font-weight', '700');
+  await expect(panel.getByRole('row', { name: '3% $2,138.12 $2,015.38 $1,899.69' })).toBeVisible();
+  // On a narrow phone each row is a list, and the nearest still stands out.
+  await page.setViewportSize({ width: 320, height: 700 });
+  await expect(panel.locator('thead')).toBeHidden();
+  await expect(near).toContainText('2% inflation per year');
+  await expect(near.getByText('≈ today')).toBeVisible();
+  await expect(near.getByRole('rowheader', { name: NEAR })).toBeVisible();
+  await expect(near.getByRole('cell').first()).toHaveCSS('font-weight', '700');
+});
+
+test('money’s worth over 5%: no row picked out, and the table says why', async ({ page }) => {
+  const above = 'Prices are rising faster than anything in this table right now.';
+  await page.goto('./kid?plan=balanced&day=2731&choice=hold');
+  await card(page, 'inflation-switch').click();
+  const panel = page.locator('.infl__panel');
+  // Exactly 5% still has a row.
+  await expect(panel).toContainText('Inflation right now: 5.0% per year');
+  await expect(panel.getByRole('rowheader', { name: `5% ${NEAR}`, exact: true })).toBeVisible();
+  await expect(panel).not.toContainText(above);
+  await page.goto('./kid?plan=balanced&day=2780&choice=hold');
+  await expect(panel).toContainText('Inflation right now: 5.5% per year');
+  await expect(panel.locator('.table + p')).toHaveText(above);
+  await expect(panel.locator('.table__mark')).toHaveCount(0);
+  await expect(panel).not.toContainText('≈ today');
 });
 
 test('check the math: the first interest with the student’s own numbers', async ({ page }) => {

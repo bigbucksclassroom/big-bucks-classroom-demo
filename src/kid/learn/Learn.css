@@ -48,7 +48,7 @@
   font-size: 1.2rem;
 }
 .infl__total {
-  font-weight: 600;
+  font-weight: 700;
   font-size: 1.1rem;
 }
 
@@ -64,6 +64,20 @@
 .infl__stacked {
   display: none;
 }
+.infl__how {
+  font-weight: 400;
+  font-size: 0.875rem;
+}
+/* Beside the row's rate, or under it where the column is narrow. */
+.infl__today {
+  display: inline-block;
+  padding: 0 0.35rem;
+  border-radius: 6px;
+  background: var(--bb-gold);
+  color: var(--bb-ink);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
 @media (min-width: 23em) and (max-width: 30em) {
   .infl__panel {
     padding-inline: 0.6rem;
@@ -72,7 +86,11 @@
     font-size: 0.875rem;
   }
   .infl__panel .table :is(th, td) {
-    padding-inline: 0.25rem;
+    padding-inline: 0.2rem;
+  }
+  .infl__today {
+    padding: 0 0.2rem;
+    font-size: 0.75rem;
   }
   .infl__panel .table tr > :first-child {
     padding-left: 0;

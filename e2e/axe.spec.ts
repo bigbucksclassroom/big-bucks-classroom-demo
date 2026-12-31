@@ -50,8 +50,13 @@ test('no accessibility problems: what the money is worth, opened', async ({ page
   await page.goto('./kid?plan=balanced&day=400');
   await page.locator('[data-tour="inflation-switch"]').click();
   await expect(page.locator('.infl__panel table')).toBeVisible();
-  const { violations } = await new AxeBuilder({ page }).include('#root').analyze();
-  expect(violations.map((v) => v.id)).toEqual([]);
+  // With a row picked out, as a table and as a phone's list.
+  await expect(page.locator('.table__mark')).toHaveCount(1);
+  for (const width of [1280, 320]) {
+    await page.setViewportSize({ width, height: 800 });
+    const { violations } = await new AxeBuilder({ page }).include('#root').analyze();
+    expect(violations.map((v) => v.id)).toEqual([]);
+  }
 });
 
 for (const [name, at] of Object.entries(SCREENS))
